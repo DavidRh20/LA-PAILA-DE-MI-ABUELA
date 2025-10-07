@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>La Paila de Mi Abuela — Sabor del Pacífico Premium</title>
+  <meta name="description" content="La Paila de Mi Abuela - Comida tradicional del Chocó. Pide online, reserva mesa y descubre nuestros combos y promociones." />
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* VARIABLES Y ESTILOS BASE */
+    :root{--accent:#ff7a18; /* Naranja Chocó */ --accent-2:#0fb69b; /* Verde Mar/Selva */ --bg:#041326; /* Azul Oscuro */ --muted:#9fb4bf}
+    body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;background:var(--bg);color:#e6f2f7; overflow-x: hidden; scroll-behavior: smooth;} /* MEJORA: Scroll Smooth */
+    .glass{background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));backdrop-filter:blur(6px)}
+    .btn-accent{background:var(--accent);color:#081420; transition: background-color 0.2s, transform 0.1s;}
+    .btn-accent:hover{background: #ff8e44; transform: translateY(-1px);}
+    .btn-outline{border:1px solid var(--accent-2);color:var(--accent-2);background:transparent; transition: background-color 0.2s;}
+    .btn-outline:hover{background: rgba(15, 182, 155, 0.1);}
+    .card-tilt{transition:transform .35s ease, box-shadow .35s ease}
+    .card-tilt:hover{transform:translateY(-10px) rotate(-0.2deg);box-shadow:0 20px 50px rgba(2,6,23,0.6)}
+    
+    /* MODAL BACKDROP PROFESIONAL */
+    .modal-back{position:fixed;inset:0;background:rgba(2,6,23,0.85);display:none;align-items:center;justify-content:center;z-index:1000}
+    .modal-open{display:flex}
+
+    /* CARD IMPROVEMENT */
+    .food-card .desc-box { height: 60px; overflow: hidden; } /* MEJORA: Altura para 4 líneas de descripción */
+    .food-tooltip{position:absolute;inset:auto 12px 12px 12px;background:rgba(3,6,9,0.9);color:#e6f2f7;padding:10px;border-radius:10px;opacity:0;transform:translateY(8px);transition:all .22s ease;pointer-events:none;z-index:30}
+    .food-card:hover .food-tooltip{opacity:1;transform:translateY(0)}
+    .food-card button { z-index: 40; position: relative; }
+
+    .chip{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;font-weight:600;color:var(--muted); font-size: 13px;}
+    .badge{background:linear-gradient(90deg,var(--accent-2),#017069);padding:6px 10px;border-radius:999px;font-weight:700;color:white;font-size:12px}
+
+    /* CARRITO DRAWER (MEJORA PROFESIONAL) */
+    #cartDrawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 100%;
+        max-width: 420px;
+        height: 100vh;
+        background: var(--bg);
+        transform: translateX(100%);
+        transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        z-index: 95;
+        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.7);
+        display: flex;
+        flex-direction: column;
+    }
+    #cartDrawer.open { transform: translateX(0); }
+    .drawer-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 90;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    .drawer-overlay.open { display: block; opacity: 1; }
+    
+    /* Toast Notification */
+    #toast-notification {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background-color: var(--accent-2); color: white; padding: 10px 20px;
+      border-radius: 8px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s;
+      z-index: 101; font-weight: bold;
+    }
+    #toast-notification.show { opacity: 1; visibility: visible; }
+    
+    /* BOTÓN FLOTANTE MÓVIL (MEJORA UX) */
+    #mobileCartButton {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 96;
+        transition: transform 0.2s ease;
+    }
+    #mobileCartButton:hover { transform: scale(1.05); }
+
+    /* Eliminar el viejo carrito fijo de desktop */
+    .cart-fixed { display: none !important; }
+
+    @media (min-width: 1000px) {
+      /* Reemplazamos el carrito fijo por un botón en la esquina superior */
+      #mobileCartButton { bottom: auto; top: 20px; right: 20px; min-width: 200px; }
+      #cartDrawer { top: 0; }
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="drawer-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+  <div id="cartDrawer" class="glass">
+      
+    <div class="p-6 flex justify-between items-center border-b border-white/10 flex-shrink-0">
+      <h4 class="text-white font-bold text-2xl">Tu Pedido 🛒</h4>
+      <button onclick="closeCart()" class="text-gray-400 hover:text-accent transition">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div id="cartItems" class="flex-1 p-6 overflow-y-auto">
+      </div>
+
+    <div class="p-6 border-t border-white/10 flex-shrink-0">
+      <div class="flex justify-between items-center mb-4">
+        <div class="text-gray-300 font-bold text-lg">Total a Pagar</div>
+        <div id="cartTotal" class="font-extrabold text-3xl text-accent">$0</div>
+      </div>
+      <button onclick="checkout()" class="btn-accent w-full p-4 rounded-xl font-bold text-lg">
+        Enviar Pedido por WhatsApp
+      </button>
+    </div>
+  </div>
+
+
+  <nav class="max-w-7xl mx-auto p-4 flex items-center gap-6 z-40 relative">
+    <div class="flex items-center gap-4">
+      <div class="w-14 h-14 rounded-lg flex items-center justify-center font-extrabold text-white text-2xl" style="background:linear-gradient(135deg,var(--accent-2),#04686a)">LP</div>
+      <div>
+        <div class="font-playfair text-xl font-bold">La Paila de Mi Abuela</div>
+        <div class="text-xs text-gray-400">Sabor tradicional • Quibdó</div>
+      </div>
+    </div>
+    <div class="ml-auto hidden md:flex items-center gap-4">
+      <a href="#menu" class="text-gray-200 hover:text-white transition">Menú</a>
+      <a href="#promos" class="text-gray-200 hover:text-white transition">Promos</a>
+      <a href="#chefs" class="text-gray-200 hover:text-white transition">Chefs</a>
+      <a href="#reserva" class="text-gray-200 hover:text-white transition">Reservas</a>
+      <a href="#contacto" class="text-gray-200 hover:text-white transition">Contacto</a>
+      <button onclick="openCart()" class="btn-accent px-4 py-2 rounded-lg ml-4 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Pedido (<span id="cartCountDesktop">0</span>)
+      </button>
+    </div>
+  </nav>
+
+  <header class="max-w-7xl mx-auto mt-6">
+    <div class="rounded-2xl overflow-hidden slider-container shadow-2xl" id="promoSlider" style="height: 400px; width: 100%;">
+      <div class="slider-track" id="sliderTrack">
+        <div class="slider-item active">
+          <img src="https://images.unsplash.com/photo-1543353071-087092ec3930?auto=format&fit=crop&w=1600&q=80" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-black/30 flex items-end p-10">
+            <div class="max-w-2xl">
+                <div class="text-3xl font-playfair font-bold leading-tight">Tamal del Chocó: Receta de la abuela.</div>
+                <div class="text-sm text-gray-200 mt-2">Un sabor que te transporta: Maíz, carne y especias al vapor.</div>
+            </div>
+          </div>
+        </div>
+        <div class="slider-item">
+          <img src="https://images.unsplash.com/photo-1541542684-7b7d065e84d0" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+            <div class="text-center">
+                <div class="badge text-lg">PROMO IMPERDIBLE</div>
+                <div class="text-5xl font-extrabold mt-3">¡2x1 en Empanadas!</div>
+                <div class="text-xl text-gray-200 mt-1">De Camarón o Carne, de Lunes a Jueves.</div>
+            </div>
+          </div>
+        </div>
+        <div class="slider-item">
+          <img src="https://images.unsplash.com/photo-1516685018646-549198525c1b" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-black/30 flex items-start justify-end flex-col p-10 text-right">
+            <div class="text-sm text-gray-200">Plato Gourmet</div>
+            <div class="text-3xl font-bold">El Clásico Encocado de Pescado</div>
+            <a href="#menu" class="btn-accent px-6 py-2 rounded-xl mt-3">Pedir Ahora</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="grid hero-grid grid-cols-1 gap-8 items-center mt-6">
+      <div class="glass rounded-2xl p-10 shadow-2xl">
+        <h1 class="text-5xl font-playfair font-bold leading-tight">Comida que abraza el alma</h1>
+        <p class="mt-4 text-gray-300 max-w-xl">Recetas de la abuela, ingredientes locales y un servicio pensado para tu comodidad. Pide por WhatsApp o reserva tu mesa en segundos.</p>
+
+        <div class="mt-6 flex gap-4 flex-wrap">
+          <a href="#menu" class="btn-accent px-6 py-3 rounded-2xl font-bold shadow">Ver menú completo</a>
+          <a href="#reserva" class="btn-outline px-6 py-3 rounded-2xl">Reservar mesa</a>
+          <a href="https://wa.me/573001234567" class="px-4 py-3 rounded-2xl bg-green-600 font-bold flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            WhatsApp
+          </a>
+        </div>
+
+        <div class="mt-8 flex gap-3 flex-wrap items-center">
+          <div class="chip">Entrega: 30-50 min</div>
+          <div class="chip">Pago: Efectivo • Nequi • PSE</div>
+          <div class="chip">Promos diarias</div>
+          <div class="chip">Vegetariano / Vegano (consultar)</div>
+        </div>
+
+        <div class="mt-8 grid grid-cols-3 gap-3 max-w-lg">
+          <div class="glass p-4 rounded-lg text-center border-t-2 border-accent">
+            <div class="font-bold text-3xl">4.9/5</div>
+            <div class="text-xs text-gray-400">Valoración en Google</div>
+          </div>
+          <div class="glass p-4 rounded-lg text-center border-t-2 border-accent">
+            <div class="font-bold text-3xl">+2K</div>
+            <div class="text-xs text-gray-400">Pedidos entregados</div>
+          </div>
+          <div class="glass p-4 rounded-lg text-center border-t-2 border-accent">
+            <div class="font-bold text-3xl">10+</div>
+            <div class="text-xs text-gray-400">Años de Sabor</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  
+  <div class="max-w-7xl mx-auto border-t border-white/5 mt-10"></div>
+
+  <section class="max-w-7xl mx-auto mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 px-4">
+    <div class="glass p-4 rounded-lg text-center border-l-4 border-accent-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-6 w-6 text-accent-2 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.52 19c.64-2.18 2.5-3.92 5.68-3.92 3.18 0 5.04 1.74 5.68 3.92"/><circle cx="12" cy="10" r="3"/><circle cx="12" cy="12" r="10"/></svg>
+        <div class="font-bold text-sm">Entrega Rápida</div>
+        <div class="text-xs text-gray-400">30-50 min garantizados.</div>
+    </div>
+    <div class="glass p-4 rounded-lg text-center border-l-4 border-accent-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-6 w-6 text-accent-2 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 9.75c0-1.745 1.405-3.172 3.132-3.238L12 2l-2 4 4 2 2-4V4c1.1 0 2 .9 2 2v1h1c1.1 0 2 .9 2 2v2c0 1.1-.9 2-2 2h-1v1c0 1.1-.9 2-2 2h-2c-1.1 0-2-.9-2-2v-2h1c1.1 0 2-.9 2-2V9.75zM12 22s-8-4.5-8-12c0-3.3 2.7-6 6-6h4c3.3 0 6 2.7 6 6 0 7.5-8 12-8 12z"/></svg>
+        <div class="font-bold text-sm">Sabor Local</div>
+        <div class="text-xs text-gray-400">Ingredientes 100% Chocoanos.</div>
+    </div>
+    <div class="glass p-4 rounded-lg text-center border-l-4 border-accent-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-6 w-6 text-accent-2 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4.5 8-12V5l-8-3-8 3v5c0 7.5 8 12 8 12z"/><path d="M8 12l2 2 4-4"/></svg>
+        <div class="font-bold text-sm">Pago Seguro</div>
+        <div class="text-xs text-gray-400">Todos los métodos disponibles.</div>
+    </div>
+    <div class="glass p-4 rounded-lg text-center border-l-4 border-accent-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-6 w-6 text-accent-2 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M12 6v6l4 2"/></svg>
+        <div class="font-bold text-sm">Reserva Fácil</div>
+        <div class="text-xs text-gray-400">Asegura tu mesa en 1 minuto.</div>
+    </div>
+  </section>
+
+  <section id="menu" class="max-w-7xl mx-auto mt-12 p-6">
+    <h2 class="text-4xl font-playfair font-bold mb-8 border-b border-accent-2 pb-2">Menú de la Abuela 🥘</h2>
+
+    <div class="flex flex-col md:flex-row gap-4 items-center mb-6 glass p-4 rounded-xl">
+      <input id="searchInput" oninput="filterMenu()" class="flex-1 p-3 rounded-lg bg-transparent border border-white/5 text-white" placeholder="Buscar plato o ingrediente (ej: encocado, pescado)">
+      <select id="catSelect" onchange="filterMenu()" class="p-3 rounded-lg bg-transparent border border-white/5 text-white md:w-48">
+        <option value="">— Todas las Categorías —</option>
+        <option value="principal">Principales</option>
+        <option value="sopa">Sopas</option>
+        <option value="entrada">Entradas</option>
+        <option value="postre">Postres</option>
+        <option value="mar">Mariscos</option>
+      </select>
+      <button onclick="openCart()" class="btn-accent px-6 py-3 rounded-lg w-full md:w-auto font-bold flex items-center justify-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Ver pedido (<span id="cartCount">0</span>)
+      </button>
+    </div>
+
+    <div class="menu-grid grid grid-cols-1 md:grid-cols-3 gap-8" id="menuGrid"></div>
+  </section>
+
+  <section id="promos" class="max-w-7xl mx-auto p-6 mt-8">
+    <h2 class="text-4xl font-playfair font-bold mb-8 border-b border-accent-2 pb-2">Promociones y Combos Especiales ✨</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="glass p-6 rounded-xl border-t-4 border-accent">
+        <div class="badge mb-2">🎉 HOY</div>
+        <div class="font-bold text-2xl">Combo Familiar Pacífico</div>
+        <p class="text-sm text-gray-400 mt-2">Incluye: Encocado de Pescado, 4 x Tamal del Chocó, 1 Sancocho y 4 bebidas.</p>
+        <div class="mt-4 flex justify-between items-center">
+            <div class="font-extrabold text-2xl text-accent">$85.000</div>
+            <a href="https://wa.me/573001234567?text=Quiero%20el%20Combo%20Familiar%20Pac%C3%ADfico" class="btn-accent p-3 rounded-xl text-sm">Pedir Combo</a>
+        </div>
+      </div>
+      <div class="glass p-6 rounded-xl border-t-4 border-accent-2">
+        <div class="badge mb-2" style="background:linear-gradient(90deg,var(--accent),#d86214)">🕒 3PM - 5PM</div>
+        <div class="font-bold text-2xl">Hora Feliz en Entradas</div>
+        <p class="text-sm text-gray-400 mt-2">¡2x1 en nuestras Empanadas de Camarón y Bolitas de Yuca! De Lunes a Viernes.</p>
+        <div class="mt-4 flex justify-between items-center">
+            <div class="font-extrabold text-2xl text-accent-2">Aprovecha</div>
+            <a href="#menu" class="btn-outline p-3 rounded-xl text-sm">Ver Entradas</a>
+        </div>
+      </div>
+      <div class="glass p-6 rounded-xl border-t-4 border-accent">
+        <div class="badge mb-2">🎁 DELIVERY</div>
+        <div class="font-bold text-2xl">Postre de la Casa Gratis</div>
+        <p class="text-sm text-gray-400 mt-2">Recibe un Postre de Leche y Panela GRATIS en todos los pedidos superiores a $50.000.</p>
+        <div class="mt-4 flex justify-between items-center">
+            <div class="font-extrabold text-2xl text-accent">¡Deleita!</div>
+            <a href="#menu" class="btn-accent p-3 rounded-xl text-sm">Comprar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="chefs" class="max-w-7xl mx-auto p-6 mt-12">
+    <h2 class="text-4xl font-playfair font-bold mb-8 border-b border-accent-2 pb-2">Nuestros Chefs y la Tradición 👨‍🍳👩‍🍳</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass p-6 rounded-xl text-center">
+            <img src="https://images.unsplash.com/photo-1605342080309-fa9860b09337" class="w-32 h-32 object-cover rounded-full mx-auto mb-4 border-4 border-accent-2">
+            <h4 class="font-bold text-xl">Doña Matilde</h4>
+            <div class="text-sm text-accent-2 mb-2">Fundadora y Jefa de Cocina</div>
+            <p class="text-gray-400 text-sm">La guardiana de las recetas originales. Su sazón es el corazón de "La Paila de Mi Abuela".</p>
+        </div>
+        <div class="glass p-6 rounded-xl text-center">
+            <img src="https://images.unsplash.com/photo-1596707172579-0524490f89a9" class="w-32 h-32 object-cover rounded-full mx-auto mb-4 border-4 border-accent">
+            <h4 class="font-bold text-xl">Chef Julián</h4>
+            <div class="text-sm text-accent mb-2">Innovación y Platos de Mar</div>
+            <p class="text-gray-400 text-sm">Aporta técnicas modernas, manteniendo la esencia chocoana. Experto en Encocados.</p>
+        </div>
+        <div class="glass p-6 rounded-xl text-center">
+            <img src="https://images.unsplash.com/photo-1542838681-304e226a457c" class="w-32 h-32 object-cover rounded-full mx-auto mb-4 border-4 border-accent-2">
+            <h4 class="font-bold text-xl">Asistente Sofía</h4>
+            <div class="text-sm text-accent-2 mb-2">Preparaciones Frescas y Postres</div>
+            <p class="text-gray-400 text-sm">Encargada de la selección de frutas y la elaboración de todos nuestros postres artesanales.</p>
+        </div>
+    </div>
+  </section>
+
+  <div class="max-w-7xl mx-auto border-t border-white/5 mt-10"></div>
+
+  <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 p-6 mt-8">
+    
+    <div class="md:col-span-2">
+        <section id="galeria" class="mb-8">
+            <h3 class="text-2xl font-bold mb-4">Galería de Sabores 📸</h3>
+            <div class="grid gallery grid-cols-3 gap-3" id="galleryGrid"></div>
+        </section>
+
+        <section class="mt-8">
+            <h3 class="text-2xl font-bold mb-4">Lo que dicen nuestros clientes 💬</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="reviewsGrid"></div>
+        </section>
+    </div>
+
+    <div>
+        <section id="nosotros" class="mb-8">
+            <h3 class="text-2xl font-bold mb-4">Nuestra Historia (Línea de Tiempo) 🗓️</h3>
+            <div class="timeline glass p-6 rounded-xl border-l-4 border-accent">
+                <div class="tl-item mb-4"><strong>2010</strong> - Receta familiar nace en cocina casera.</div>
+                <div class="tl-item mb-4"><strong>2015</strong> - Participamos en ferias y eventos locales.</div>
+                <div class="tl-item mb-4"><strong>2019</strong> - Apertura del primer local en Quibdó.</div>
+                <div class="tl-item mb-0"><strong>2024</strong> - Digitalizamos el servicio y lanzamos la web.</div>
+            </div>
+        </section>
+
+        <section id="faq" class="mt-8">
+            <h3 class="text-2xl font-bold mb-4">Preguntas Frecuentes (FAQ) ❓</h3>
+            <div class="space-y-3">
+                <div class="faq-item glass rounded-lg overflow-hidden">
+                    <label class="faq-title flex justify-between items-center p-4 cursor-pointer font-bold" for="faq1">
+                        ¿Hacen domicilios fuera de Quibdó?
+                        <svg class="h-5 w-5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </label>
+                    <input type="checkbox" id="faq1" class="hidden">
+                    <p class="faq-content text-gray-300 px-4 pb-4 text-sm">Actualmente solo cubrimos la zona urbana de Quibdó. Estamos trabajando para expandirnos pronto.</p>
+                </div>
+                <div class="faq-item glass rounded-lg overflow-hidden">
+                    <label class="faq-title flex justify-between items-center p-4 cursor-pointer font-bold" for="faq2">
+                        ¿Cómo puedo hacer una reservación?
+                        <svg class="h-5 w-5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </label>
+                    <input type="checkbox" id="faq2" class="hidden">
+                    <p class="faq-content text-gray-300 px-4 pb-4 text-sm">Puedes usar el formulario de **Reservas** o enviarnos un mensaje directo a nuestro WhatsApp con los detalles.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+  </div>
+
+
+  <section id="reserva" class="max-w-7xl mx-auto p-6 mt-8">
+    <h2 class="text-4xl font-playfair font-bold mb-8 border-b border-accent-2 pb-2">Reserva tu Mesa 🍽️</h2>
+    <form id="reservaForm" class="glass p-6 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-4 shadow-2xl" onsubmit="submitReserva(event)">
+      <input id="r_name" placeholder="Nombre completo" class="p-3 rounded-lg bg-transparent border border-white/5" required>
+      <input id="r_tel" placeholder="Teléfono / WhatsApp (Ej: 3001234567)" class="p-3 rounded-lg bg-transparent border border-white/5" type="tel" pattern="[0-9]{10}" required>
+      <input id="r_date" type="date" class="p-3 rounded-lg bg-transparent border border-white/5" required>
+      <input id="r_time" type="time" class="p-3 rounded-lg bg-transparent border border-white/5" required>
+      <select id="r_people" class="p-3 rounded-lg bg-transparent border border-white/5">
+        <option value="1">1 Persona</option><option value="2">2 Personas</option><option value="3">3 Personas</option><option value="4">4 Personas</option><option value="5">5 Personas</option><option value="6">6 Personas</option><option value="7+">Más de 6</option>
+      </select>
+      <textarea id="r_notes" placeholder="Motivo o comentarios especiales (Ej: cumpleaños, mesa cerca de la ventana)" class="p-3 rounded-lg bg-transparent border border-white/5 md:col-span-2"></textarea>
+      <button class="btn-accent p-3 rounded-xl md:col-span-2 font-bold" type="submit">Confirmar Reserva por WhatsApp</button>
+    </form>
+  </section>
+
+  <section id="contacto" class="max-w-7xl mx-auto p-6 mt-12">
+    <h2 class="text-4xl font-playfair font-bold mb-8 border-b border-accent-2 pb-2">Contacto & Ubicación 📍</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="glass p-6 rounded-xl">
+        <div class="flex items-center gap-2 text-xl font-bold mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 17a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M12 2v4"/></svg>
+            Información
+        </div>
+        <p class="text-gray-300 mt-4"><strong>Dirección:</strong> Cra 7 # 45 - 10, Quibdó, Chocó.</p>
+        <p class="text-gray-300"><strong>Horario:</strong> Lun-Dom de 11:00 am a 10:00 pm (Jornada continua).</p>
+        <p class="text-gray-300"><strong>Teléfono:</strong> <a href="tel:+573001234567" class="text-accent hover:underline">+57 300 123 4567</a></p>
+        <p class="text-gray-300"><strong>Email:</strong> <a href="mailto:contacto@lapailademiabuela.com" class="text-accent hover:underline">contacto@lapailademiabuela.com</a></p>
+        <div class="mt-4 flex gap-3">
+          <a href="#" class="chip hover:text-white transition">Instagram</a>
+          <a href="#" class="chip hover:text-white transition">Facebook</a>
+          <a href="#" class="chip hover:text-white transition">TikTok</a>
+        </div>
+      </div>
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15876.60250628373!2d-76.66699478332158!3d5.694857850027771!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e42f9d8542c3f59%3A0x6335191244f77c44!2sQuibd%C3%B3%2C%20Choc%C3%B3!5e0!3m2!1ses!2sco!4v1700000000000!5m2!1ses!2sco" class="w-full h-64 rounded-xl shadow-xl" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <footer class="max-w-7xl mx-auto p-6 mt-12 border-t border-white/10 text-gray-400">
+    <div class="flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+      <div>
+        <strong>La Paila de Mi Abuela</strong>
+        <div class="text-sm">© 2025 • Todos los derechos reservados • Sabor del Pacífico.</div>
+      </div>
+      <div class="text-sm mt-2 md:mt-0">Diseñado y Desarrollado por: [Tu Nombre] • Ingeniería de Sistemas</div>
+    </div>
+  </footer>
+
+  <button id="mobileCartButton" onclick="openCart()" class="btn-accent p-4 rounded-full shadow-2xl flex items-center gap-2">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/><path d="M2.5 2.5h3.45l4.17 12.39a2 2 0 0 0 1.66 1.25h9.09a2 2 0 0 0 1.66-1.25L23 6.5H6"/></svg>
+    Ver Pedido (<span id="cartCountMobile">0</span>)
+  </button>
+
+  <div id="modalBack" class="modal-back">
+    <div class="modal glass p-6 rounded-xl max-w-4xl w-11/12 shadow-2xl">
+      <div class="flex justify-end mb-4">
+        <button onclick="closeModal()" class="text-gray-400 hover:text-accent transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      
+      <div id="modalDetailContent" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        </div>
+      
+      <div class="mt-6 flex gap-4 items-center border-t border-white/10 pt-4">
+        <label for="modalQty" class="font-bold text-lg">Cantidad:</label>
+        <div class="flex items-center border border-white/20 rounded-full">
+            <button onclick="changeModalQty(-1)" class="p-2 text-white hover:text-red-400 transition rounded-l-full">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <input id="modalQty" type="number" min="1" value="1" class="p-1 w-10 text-center bg-transparent border-none focus:ring-0">
+            <button onclick="changeModalQty(1)" class="p-2 text-white hover:text-accent transition rounded-r-full">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+        </div>
+        <button id="modalAddBtn" class="btn-accent p-3 rounded-xl flex-1 font-bold">Agregar al Pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-notification">Producto agregado al carrito ✅</div>
+
+
+  <script>
+    /* ------------------------------------------------------------------
+     * JAVASCRIPT LOGIC
+     * ------------------------------------------------------------------ */
+
+    /* ----- Datos iniciales: platos típicos del Chocó (Descripciones Corregidas) ----- */
+    const platos = [
+        {id:1,nombre:'Bandeja Paisa Clásica',cat:'principal',precio:28000,img:'https://images.unsplash.com/photo-1529042410759-befb1204b468',desc:'El clásico colombiano: frijoles cremosos, carne, chicharrón crocante, huevo frito, tajada y arepa. Un plato contundente que honra la tradición.',ingred:['Frijol','Arroz','Carne molida','Huevo','Chicharrón'],peso:'800 g',cal:950,chef:'Sazonado con nuestro adobo familiar'},
+        {id:2,nombre:'Sancocho de Gallina Criolla',cat:'sopa',precio:22000,img:'https://images.unsplash.com/photo-1600891964599-f61ba0e24092',desc:'Un caldo reconfortante cocido a la perfección con trozos de gallina criolla, yuca, plátano verde y mazorca. El sabor tradicional de la abuela.',ingred:['Gallina','Yuca','Plátano','Mazorca'],peso:'700 g',cal:420,chef:'Cocido a fuego lento durante 4 horas'},
+        {id:3,nombre:'Arroz con Coco y Pescado Frito',cat:'mar',precio:26000,img:'https://images.unsplash.com/photo-1504674900247-0877df9cc836',desc:'Arroz dulce y aromático cocinado en leche de coco, servido con un filete de pescado fresco frito y ensalada. El Caribe en un plato inolvidable.',ingred:['Arroz','Coco','Pescado Fresco'],'peso':'650 g',cal:620,chef:'Hecho con leche de coco fresca de Nuquí'},
+        {id:4,nombre:'Encocado de Pescado Chocoano',cat:'mar',precio:32000,img:'https://images.unsplash.com/photo-1516685018646-549198525c1b',desc:'**Nuestro plato estrella del Pacífico.** Pescado blanco cocinado lentamente en una salsa cremosa de leche de coco, cilantro cimarrón y especias chocoanas. Viene con patacones.',ingred:['Pescado','Coco','Cilantro','Achiote','Patacones'],'peso':'700 g',cal:680,chef:'Cocción con leche de coco y hierbas de monte'},
+        {id:5,nombre:'Tapao de Camarón Esmeraldeño',cat:'mar',precio:30000,img:'https://images.unsplash.com/photo-1544025162-d76694265947',desc:'Un guiso espeso y contundente de camarones frescos, plátano verde y aliños secretos del Pacífico. Perfecto para mojar con arroz de coco.',ingred:['Camarón','Plátano verde','Coco','Cebolla'],'peso':'700 g',cal:720,chef:'Sabor fuerte y ahumado del Pacífico'},
+        {id:6,nombre:'Arroz Atollado con Camarones',cat:'mar',precio:25000,img:'https://images.unsplash.com/photo-1541542684-7b7d065e84d0',desc:'Arroz salteado con camarones jugosos, vegetales frescos y un toque de azafrán. Una opción ideal para un almuerzo sabroso.',ingred:['Arroz','Camarón','Ajo','Pimentón'],'peso':'650 g',cal:600,chef:'Secreto en el refrito'},
+        {id:7,nombre:'Pescado Entero Frito',cat:'principal',precio:24000,img:'https://images.unsplash.com/photo-1504674900247-0877df9cc836',desc:'Un filete de Pargo o Mojarra entero, frito hasta quedar crujiente, acompañado de patacones dorados y una fresca ensalada de repollo.',ingred:['Pescado','Plátano','Ensalada'],'peso':'700 g',cal:700,chef:'Crujiente por fuera, jugoso por dentro'},
+        {id:8,nombre:'Cazuela de Mariscos Premium',cat:'mar',precio:35000,img:'https://images.unsplash.com/photo-1516685018646-549198525c1b',desc:'Exquisita mezcla de camarones, calamares, langostinos y mejillones en un caldo cremoso y sabroso con un toque de ají. ¡Irresistible!',ingred:['Camarón','Calamar','Langostino','Mejillón'],'peso':'800 g',cal:780,chef:'Caldo profundo con toque de ají fresco'},
+        {id:9,nombre:'Empanadas de Camarón Chocuano',cat:'entrada',precio:4500,img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c',desc:'Crujientes empanadas de maíz rellenas con un guiso de camarones sazonado con especias del litoral. Perfectas para empezar.',ingred:['Masa de Maíz','Camarón','Cebolla'],'peso':'120 g (2 unidades)',cal:320,chef:'Fritas en aceite limpio'},
+        {id:10,nombre:'Mote de Queso Costeño',cat:'sopa',precio:18000,img:'https://images.unsplash.com/photo-1533777324565-a040eb52fac2',desc:'Sopa espesa y cremosa típica de la costa, hecha con ñame suave, trozos de queso costeño derretido y un toque de suero. Se sirve con bollo.',ingred:['Ñame','Queso Costeño','Achiote','Suero'],'peso':'600 g',cal:520,chef:'Con sabor costeño auténtico'},
+        {id:12,nombre:'Postre de Plátano Tentación',cat:'postre',precio:9000,img:'https://images.unsplash.com/photo-1543352634-3c0d3b0b9f9f',desc:'Dulce secreto familiar: Plátanos maduros horneados con panela y queso. Un final perfecto, cálido y reconfortante.',ingred:['Plátano Maduros','Panela','Queso'],'peso':'180 g',cal:380,chef:'Receta secreta familiar'},
+        {id:14,nombre:'Bolitas de Yuca Rellenas',cat:'entrada',precio:8000,img:'https://images.unsplash.com/photo-1541542684-7b7d065e84d0',desc:'Bolitas suaves de yuca, rellenas de queso y fritas hasta un dorado perfecto. Un bocado crujiente y suave.',ingred:['Yuca','Queso'],'peso':'150 g',cal:300,chef:'Crujientes y suaves'},
+        {id:16,nombre:'Encocado de Camarón (Suave)',cat:'mar',precio:31000,img:'https://images.unsplash.com/photo-1544025162-d76694265947',desc:'Camarones tiernos bañados en una salsa de leche de coco suave y cremosa con el sazón único del Pacífico, ideal para quienes prefieren un sabor menos intenso.',ingred:['Camarón','Coco','Achiote','Cebolla'],'peso':'700 g',cal:680,chef:'Suave y cremoso'},
+        {id:17,nombre:'Tamal del Chocó Envuelto',cat:'principal',precio:20000,img:'https://images.unsplash.com/photo-1543353071-087092ec3930',desc:'Preparado con maíz fresco, relleno de carne de cerdo y pollo, envuelto en hoja de plátano y cocido al vapor con cariño. Es único en su textura.',ingred:['Maíz','Carne de cerdo/pollo','Pimentón'],'peso':'500 g',cal:520,chef:'Hecho al vapor con cariño'},
+        {id:18,nombre:'Arroz de Coco con Pescado al Ajillo',cat:'mar',precio:27000,img:'https://images.unsplash.com/photo-1504674900247-0877df9cc836',desc:'Nuestro delicioso arroz de coco con un jugoso filete de pescado salteado en ajo y perejil. Un equilibrio perfecto entre dulzor y salinidad.',ingred:['Arroz','Coco','Pescado','Ajo'],'peso':'700 g',cal:700,chef:'Equilibrio perfecto'},
+        {id:19,nombre:'Flan de Coco Artesanal',cat:'postre',precio:8000,img:'https://images.unsplash.com/photo-1543352634-3c0d3b0b9f9f',desc:'Suave y sedoso flan casero con un intenso sabor a coco rallado. Bañado en caramelo de panela. ¡El dulce tradicional!',ingred:['Huevo','Leche','Coco rallado','Panela'],'peso':'150 g',cal:330,chef:'Postre de la abuela'},
+        {id:20,nombre:'Aborrajados de Plátano',cat:'entrada',precio:10000,img:'https://images.unsplash.com/photo-1516685018646-549198525c1b',desc:'Plátano maduro frito, relleno de queso fresco derretido, cubierto con una capa de harina y huevo. Dulce y salado a la vez. Un bocado perfecto.',ingred:['Plátano Maduros','Queso'],'peso':'200 g (2 unidades)',cal:450,chef:'Un bocado perfecto'},
+    ];
+
+    /* ----- Estado Global y Elementos DOM ----- */
+    let cart = JSON.parse(localStorage.getItem('lp_cart')||'[]');
+    const menuGrid = document.getElementById('menuGrid');
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const cartCountEl = document.getElementById('cartCount');
+    const cartCountMobileEl = document.getElementById('cartCountMobile');
+    const cartCountDesktopEl = document.getElementById('cartCountDesktop');
+
+    const modalBack=document.getElementById('modalBack');
+    const modalDetailContent = document.getElementById('modalDetailContent');
+    const modalQty=document.getElementById('modalQty');
+    const modalAddBtn=document.getElementById('modalAddBtn');
+    let currentModalId=null;
+
+    const cartDrawer = document.getElementById('cartDrawer');
+    const cartOverlay = document.getElementById('cartOverlay');
+    const toastNotification = document.getElementById('toast-notification');
+
+
+    /* ------------------------------ LÓGICA DEL CARRITO (DRAWER) ------------------------------ */
+
+    function saveCart(){ localStorage.setItem('lp_cart', JSON.stringify(cart)); renderCart(); }
+    
+    function getPlato(id) {
+        return platos.find(p => p.id === id);
+    }
+    
+    function openCart(){ 
+        cartDrawer.classList.add('open'); 
+        cartOverlay.classList.add('open'); 
+        document.body.style.overflow = 'hidden'; // Bloquear scroll de fondo
+    }
+    
+    function closeCart(){ 
+        cartDrawer.classList.remove('open'); 
+        cartOverlay.classList.remove('open'); 
+        document.body.style.overflow = 'auto'; 
+    }
+
+    function quickAdd(id){ 
+      const p = getPlato(id);
+      addToCart(id,1); 
+      showToast(p.nombre, 1);
+    }
+    
+    function addToCart(id, qty=1){ 
+        const p=getPlato(id); 
+        const ex=cart.find(c=>c.id===id); 
+        if(ex) ex.qty+=qty; 
+        else cart.push({id:p.id,title:p.nombre,price:p.precio,qty, img: p.img}); 
+        saveCart(); 
+    }
+
+    function updateCartItemQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if (item) {
+        item.qty += delta;
+        if (item.qty <= 0) {
+          cart = cart.filter(c => c.id !== id);
+          showToast(`Item eliminado del pedido.`, 0, 'error');
+        }
+        saveCart();
+      }
+    }
+
+    function renderCart(){ 
+      cartItemsEl.innerHTML=''; 
+      let total=0; 
+      let totalItems = 0;
+      
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = '<p class="text-center text-gray-500 py-4 text-sm">Tu pedido está vacío. ¡Agrega un plato delicioso!</p>';
+      } else {
+        cart.forEach(it=>{ 
+          total+=it.price*it.qty; 
+          totalItems += it.qty;
+          const row=document.createElement('div'); 
+          row.className='flex items-center gap-4 py-4 border-b border-white/5 last:border-b-0'; 
+          row.innerHTML = `
+                <img src="${it.img}" class="w-16 h-16 object-cover rounded-md flex-shrink-0">
+                <div class="flex-1 min-w-0">
+                    <h5 class="text-white font-semibold truncate">${it.title}</h5>
+                    <p class="text-accent font-bold">$${(it.price * it.qty).toLocaleString('es-CO')}</p>
+                    <p class="text-gray-400 text-xs">$${it.price.toLocaleString('es-CO')} c/u</p>
+                </div>
+                <div class="flex items-center border border-white/20 rounded-full">
+                    <button onclick="updateCartItemQty(${it.id}, -1)" class="p-2 text-white hover:text-red-400 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </button>
+                    <span class="px-2 font-bold">${it.qty}</span>
+                    <button onclick="updateCartItemQty(${it.id}, 1)" class="p-2 text-white hover:text-accent transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </button>
+                </div>
+          `; 
+          cartItemsEl.appendChild(row); 
+        }); 
+      }
+      
+      cartTotalEl.textContent = '$' + total.toLocaleString('es-CO'); 
+      cartCountEl.textContent = totalItems;
+      cartCountMobileEl.textContent = totalItems;
+      cartCountDesktopEl.textContent = totalItems;
+    }
+
+    function checkout(){ 
+        if(cart.length===0){ showToast('El carrito está vacío. ¡Añade al menos un plato!', 0, 'error'); return; } 
+        
+        const total = cart.reduce((s,i)=>s+i.price*i.qty,0); 
+        const itemsText = cart.map(it=>`${it.qty} x ${it.title} ($${(it.price*it.qty).toLocaleString('es-CO')})`).join('%0A'); 
+
+        const msg = `¡Hola! Me gustaría hacer un pedido para llevar/domicilio:%0A%0A*Detalles del Pedido:*%0A${itemsText}%0A%0A*Total a pagar:* $${total.toLocaleString('es-CO')}%0A%0A*Por favor, confírmeme el tiempo de entrega/recogida.*`; 
+        
+        window.open('https://wa.me/573001234567?text='+encodeURIComponent(msg), '_blank'); 
+        
+        closeCart();
+        showToast('Pedido enviado a WhatsApp. ¡Gracias!', 0, 'success');
+    }
+
+    /* ------------------------------ LÓGICA DEL MODAL (DETALLE) ------------------------------ */
+
+    function openModal(id){
+      const p=getPlato(id); currentModalId=id;
+
+      modalDetailContent.innerHTML = `
+          <div class="md:col-span-1">
+              <img src="${p.img}" class="w-full h-auto object-cover rounded-xl shadow-lg" alt="${p.nombre}">
+          </div>
+          
+          <div class="md:col-span-1">
+              <h3 class="text-3xl font-playfair font-bold text-white mb-2">${p.nombre}</h3>
+              <div class="text-4xl font-black text-accent mb-4">$${p.precio.toLocaleString('es-CO')}</div>
+              
+              <p class="text-gray-300 mb-6">${p.desc}</p>
+              
+              <div class="space-y-3 text-sm">
+                  <p><strong class="text-accent-2">Ingredientes Clave:</strong> ${p.ingred.join(', ')}</p>
+                  <p><strong class="text-accent-2">Peso Aprox.:</strong> ${p.peso}</p>
+                  <p><strong class="text-accent-2">Nota del Chef:</strong> *${p.chef}*</p>
+              </div>
+          </div>
+      `;
+      
+      modalQty.value=1; modalBack.classList.add('modal-open');
+      document.body.style.overflow = 'hidden'; 
+      modalAddBtn.onclick = ()=>{ addToCart(id, Number(modalQty.value)); closeModal(); showToast(p.nombre, Number(modalQty.value)); }
+    }
+    
+    function closeModal(){ modalBack.classList.remove('modal-open'); document.body.style.overflow = 'auto'; }
+    
+    function changeModalQty(delta) {
+        let currentQty = parseInt(modalQty.value);
+        currentQty += delta;
+        if (currentQty < 1) currentQty = 1;
+        modalQty.value = currentQty;
+    }
+
+    /* ------------------------------ LÓGICA DE RENDERIZADO Y FILTRO ------------------------------ */
+
+    function renderMenu(list=platos){
+      menuGrid.innerHTML='';
+      if(list.length === 0) {
+        menuGrid.innerHTML = '<p class="text-center text-xl text-gray-500 md:col-span-3 py-10">No encontramos platos con esos filtros. Intenta con otra búsqueda.</p>';
+        return;
+      }
+      list.forEach(p=>{
+        const card=document.createElement('div');card.className='food-card card-tilt rounded-xl overflow-hidden glass shadow-lg';
+        card.innerHTML = `
+          <img src="${p.img}" class="w-full h-48 object-cover">
+          <div class="p-4">
+            <div class="flex justify-between items-start">
+                <h4 class="font-bold text-xl">${p.nombre}</h4>
+                <div class="text-lg font-extrabold text-accent">$${p.precio.toLocaleString('es-CO')}</div>
+            </div>
+            <p class="text-gray-400 mt-2 text-sm desc-box">${p.desc}</p> 
+            <div class="mt-3 flex gap-3">
+              <button class="btn-accent p-3 rounded-xl flex-1 font-bold text-sm" onclick="event.stopPropagation(); quickAdd(${p.id})">Añadir</button>
+              <button class="btn-outline p-3 rounded-xl w-1/4 text-sm" onclick="event.stopPropagation(); openModal(${p.id})">Detalle</button>
+            </div>
+          </div>
+          <div class="food-tooltip">${p.desc} • Ingredientes: ${p.ingred.join(', ')}</div>
+        `;
+        card.onclick = () => openModal(p.id); // Abre el modal al hacer clic en la tarjeta
+        menuGrid.appendChild(card);
+      });
+    }
+
+    /* ----- Filter ----- */
+    function filterMenu(){
+      const q=document.getElementById('searchInput').value.toLowerCase();
+      const cat=document.getElementById('catSelect').value;
+      const res=platos.filter(p=>{
+        if(cat && p.cat!==cat) return false;
+        return p.nombre.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.ingred.join(' ').toLowerCase().includes(q);
+      });
+      renderMenu(res);
+    }
+    
+    /* ------------------------------ LÓGICA DE UTILIDAD ------------------------------ */
+    
+    /* ----- Reserva por WhatsApp ----- */
+    function submitReserva(e){ 
+        e.preventDefault(); 
+        const name=document.getElementById('r_name').value; 
+        const tel=document.getElementById('r_tel').value; 
+        const date=document.getElementById('r_date').value; 
+        const time=document.getElementById('r_time').value; 
+        const people=document.getElementById('r_people').value; 
+        const notes=document.getElementById('r_notes').value || 'Ninguna.'; 
+        const text = `¡Hola! Me gustaría hacer una reserva de mesa:%0A%0A*Detalles de la Reserva:*%0ANombre: ${name}%0ATeléfono: ${tel}%0AFecha: ${date}%0AHora: ${time}%0APersonas: ${people}%0ANotas: ${notes}%0A%0A*¡Por favor, confirmar disponibilidad!*`; 
+        window.open('https://wa.me/573001234567?text='+encodeURIComponent(text), '_blank'); 
+        document.getElementById('reservaForm').reset();
+        showToast('Solicitud de reserva enviada a WhatsApp.', 0, 'success');
+    }
+    
+    /* ----- SLIDER LOGIC (Mantenido) ----- */
+    const sliderTrack = document.getElementById('sliderTrack');
+    const sliderItems = document.querySelectorAll('.slider-item');
+    let currentSlide = 0;
+    const totalSlides = sliderItems.length;
+
+    function moveToSlide(index) {
+        sliderItems[currentSlide].classList.remove('active');
+        if (index >= totalSlides) {
+            index = 0;
+        } else if (index < 0) {
+            index = totalSlides - 1;
+        }
+        currentSlide = index;
+        const offset = -currentSlide * 100;
+        sliderTrack.style.transform = `translateX(${offset}%)`;
+        sliderItems[currentSlide].classList.add('active');
+    }
+
+    setInterval(() => {
+        moveToSlide(currentSlide + 1);
+    }, 5000);
+    
+    /* ----- TOAST LOGIC (MEJORADO) ----- */
+    function showToast(productName, qty, type = 'success') {
+        let text = productName;
+        if(qty > 0) {
+           text = `${qty} x ${productName} agregado al pedido ✅`;
+        }
+        
+        toastNotification.textContent = text;
+        
+        if (type === 'error') {
+           toastNotification.style.backgroundColor = '#c0392b';
+        } else {
+           toastNotification.style.backgroundColor = 'var(--accent-2)';
+        }
+        
+        toastNotification.classList.add('show');
+        setTimeout(() => {
+            toastNotification.classList.remove('show');
+        }, 3000);
+    }
+
+    /* ----- Gallery ----- */
+    const galleryGrid = document.getElementById('galleryGrid'); 
+    const galleryImgs = [
+        'https://images.unsplash.com/photo-1543353071-087092ec3930?auto=format&fit=crop&w=600&h=400',
+        'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&h=400',
+        'https://images.unsplash.com/photo-1525755662778-989d0524087e?auto=format&fit=crop&w=600&h=400',
+        'https://images.unsplash.com/photo-1606756790138-8e5e4d2d2f3f?auto=format&fit=crop&w=600&h=400',
+        'https://images.unsplash.com/photo-1516685018646-549198525c1b?auto=format&fit=crop&w=600&h=400',
+        'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&h=400'
+    ]; 
+    galleryImgs.forEach(src=>{ 
+        const img=document.createElement('img'); 
+        img.src=src; 
+        img.className='rounded-lg shadow-md cursor-pointer transition transform hover:scale-105'; 
+        img.style.width='100%'; 
+        img.style.height='140px'; 
+        img.style.objectFit='cover'; 
+        img.onclick=()=>openLightbox(src.replace('w=600&h=400', 'w=1200&h=800'));
+        galleryGrid.appendChild(img); 
+    });
+    function openLightbox(src){ 
+        const lb=document.createElement('div'); 
+        lb.style.position='fixed'; lb.style.inset=0; lb.style.background='rgba(2,6,23,0.95)'; lb.style.display='flex'; lb.style.alignItems='center'; lb.style.justifyContent='center'; lb.style.zIndex=9999; 
+        const im=document.createElement('img'); im.src=src; im.style.maxWidth='90%'; im.style.maxHeight='90%'; im.style.borderRadius='12px'; im.style.boxShadow='0 10px 30px rgba(0,0,0,0.5)';
+        lb.appendChild(im); 
+        lb.onclick=()=>document.body.removeChild(lb); 
+        document.body.appendChild(lb); 
+    }
+
+    /* ----- Reviews ----- */
+    const reviewsGrid = document.getElementById('reviewsGrid'); 
+    const sampleReviews=[
+        {name:'María C.',text:'¡La mejor comida tradicional del Chocó! El Encocado es sublime.'},
+        {name:'Juan S.',text:'Sabor auténtico, ingredientes frescos y la atención es excelente. Recomendado 100%.'},
+        {name:'Andrés P.',text:'Pedimos el Tapao de Camarón y llegó súper rápido. ¡El sabor es inigualable!'},
+        {name:'Luisa M.',text:'Muy buena opción para reservar en familia. El personal es muy amable.'}
+    ]; 
+    sampleReviews.forEach(r=>{ 
+        const c=document.createElement('div'); 
+        c.className='glass p-4 rounded-lg border-l-4 border-accent-2'; 
+        c.innerHTML = `<strong>${r.name}</strong><p class='text-sm text-gray-300 mt-2'>${r.text}</p>`; 
+        reviewsGrid.appendChild(c); 
+    });
+
+    /* ----- Init ----- */
+    document.addEventListener('DOMContentLoaded', () => {
+        renderMenu(); 
+        renderCart();
+        moveToSlide(0); 
+    });
+
+    // Close modal on ESC
+    document.addEventListener('keydown', (e)=>{ 
+        if(e.key==='Escape') {
+            closeModal();
+            closeCart(); // También cierra el carrito con ESC
+        } 
+    });
+  </script>
+</body>
+</html>

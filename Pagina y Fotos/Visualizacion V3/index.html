@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualizaciones | La Paila de Mi Abuela</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 30%, #04160d 0%, #020a06 80%);
+      color: #e6ffe8;
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: rgba(10,30,18,0.9);
+      border-bottom: 1px solid rgba(90,255,150,0.2);
+      box-shadow: 0 4px 25px rgba(0,0,0,0.6);
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    header img {
+      width: 65px;
+      height: 58px;
+      border-radius: 10px;
+      filter: brightness(0.9) drop-shadow(0 0 12px rgba(80,255,160,0.25));
+    }
+
+    header h1 {
+      font-weight: 700;
+      font-size: 1.8rem;
+      background: linear-gradient(90deg, #b7ffcb, #44d480);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 25px rgba(90,255,150,0.25);
+      letter-spacing: 1px;
+    }
+
+    h2 {
+      margin-top: 2rem;
+      font-size: 2rem;
+      color: #78ff9d;
+      text-shadow: 0 0 15px rgba(80,255,160,0.4);
+    }
+
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      padding: 3rem 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(10,25,15,0.8);
+      border: 1px solid rgba(90,255,150,0.2);
+      border-radius: 18px;
+      width: 300px;
+      transition: all 0.4s ease;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 50px rgba(80,255,160,0.25);
+    }
+
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-bottom: 1px solid rgba(90,255,150,0.3);
+    }
+
+    .card h3 {
+      margin: 1rem 0 0.5rem;
+      color: #92fcb4;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: #d8f8df;
+      margin: 0 1rem 1.2rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background: linear-gradient(90deg,#1f6f3a,#74c476,#2eb872);
+      color: #fff;
+      font-weight: 700;
+      padding: 10px 25px;
+      border-radius: 999px;
+      text-decoration: none;
+      margin-bottom: 1.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(80,255,160,0.3);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: #97fcb1;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <img src="LOGO PAILA.png" alt="Logo La Paila">
+    <h1>La Paila de Mi Abuela</h1>
+  </header>
+
+  <h2>Visualizaciones del Proyecto 🍽️</h2>
+
+  <section class="grid">
+    <div class="card">
+      <img src="V3.png" alt="Visualización 1">
+      <h3>Distribución por Categoría</h3>
+      <p>Visualización general de los platos según su tipo dentro del menú del restaurante.</p>
+      <a href="v3.html" class="btn">Ver Visualización</a>
+    </div>
+
+    <div class="card">
+      <img src="V5.png" alt="Visualización 2">
+      <h3>Bandeja Paisa Clásica</h3>
+      <p>Distribución y presencia de este plato icónico dentro del menú.</p>
+      <a href="v5.html" class="btn">Ver Visualización</a>
+    </div>
+
+    <div class="card">
+      <img src="V7.png" alt="Visualización 3">
+      <h3>Encocado de Pescado Chocoano</h3>
+      <p>Representación circular de su presencia en las categorías del menú.</p>
+      <a href="v7.html" class="btn">Ver Visualización</a>
+    </div>
+  </section>
+
+  <footer>
+    © 2025 La Paila de Mi Abuela — Sabor del Pacífico 🌊
+  </footer>
+</body>
+</html>

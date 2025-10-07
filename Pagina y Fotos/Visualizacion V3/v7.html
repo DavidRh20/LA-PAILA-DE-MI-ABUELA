@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encocado de Pescado Chocoano | La Paila de Mi Abuela</title>
+
+<!-- Fuente -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* 🌊 Fondo con degradado profundo estilo Pacífico */
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 20% 30%, #021a23 0%, #010b11 80%);
+    color: #e6fcff;
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    overflow-x: hidden;
+  }
+
+  /* ✨ Título con reflejo azul */
+  h1 {
+    color: #00e5ff;
+    font-size: 2.8rem;
+    margin-top: 60px;
+    text-shadow: 0 0 20px rgba(0,229,255,0.6), 0 0 40px rgba(0,229,255,0.3);
+    letter-spacing: 1px;
+    animation: shine 5s ease-in-out infinite alternate;
+  }
+
+  @keyframes shine {
+    from { text-shadow: 0 0 10px rgba(0,229,255,0.3); }
+    to { text-shadow: 0 0 35px rgba(0,229,255,0.9); }
+  }
+
+  /* 📊 Imagen principal con profundidad */
+  img {
+    width: 70%;
+    max-width: 850px;
+    margin-top: 40px;
+    border-radius: 18px;
+    box-shadow: 0 0 45px rgba(0,229,255,0.25);
+    opacity: 0;
+    transform: scale(0.9);
+    transition: all 1.2s ease;
+  }
+
+  .visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* 🧾 Descripción */
+  p {
+    width: 80%;
+    max-width: 850px;
+    margin: 35px auto;
+    font-size: 1.1em;
+    line-height: 1.8;
+    color: #c8faff;
+  }
+
+  b {
+    color: #4dd0e1;
+  }
+
+  /* 💠 Botón elegante */
+  .btn {
+    background: linear-gradient(90deg, #00bcd4, #4dd0e1);
+    color: #000;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 20px;
+    display: inline-block;
+    box-shadow: 0 4px 18px rgba(0,229,255,0.3);
+    transition: all 0.3s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 10px 35px rgba(0,229,255,0.5);
+  }
+
+  /* 🌅 Footer elegante */
+  footer {
+    margin-top: 60px;
+    padding: 25px;
+    font-size: 0.9rem;
+    color: #7de7ff;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+  <h1>Encocado de Pescado Chocoano</h1>
+
+  <img src="V7.png" id="grafico" alt="Visualización Encocado de Pescado Chocoano">
+
+  <p>
+    Esta visualización circular muestra la distribución del <b>Encocado de Pescado Chocoano</b> en el menú del restaurante <b>La Paila de Mi Abuela</b>. 
+    Este plato tradicional del Pacífico se destaca por su sabor único, combinando la suavidad del coco con el frescor del pescado, 
+    reflejando el equilibrio entre las categorías <b>“Principal”</b> y <b>“Postre”</b> dentro de la oferta gastronómica.
+  </p>
+
+  <a href="index.html" class="btn">⬅ Volver</a>
+
+  <footer>
+    © 2025 La Paila de Mi Abuela — Sabor del Pacífico 🌊
+  </footer>
+
+  <script>
+    window.addEventListener("load",()=>{
+      document.getElementById("grafico").classList.add("visible");
+    });
+  </script>
+</body>
+</html>

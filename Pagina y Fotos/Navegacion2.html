@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>La Paila de Mi Abuela — Sabor del Pacífico Premium</title>
+  <meta name="description" content="La Paila de Mi Abuela - Comida tradicional del Chocó. Pide online, reserva mesa y descubre nuestros combos y promociones." />
+  <meta name="keywords" content="Comida Chocó, Encocado, Tapao, Arroz con Coco, Restaurante Quibdó, Pacífico Colombiano" />
+  <meta name="author" content="La Paila de Mi Abuela - David Hinestroza" />
+  <meta property="og:title" content="La Paila de Mi Abuela — Sabor del Pacífico Premium">
+  <meta property="og:description" content="Comida tradicional del Chocó. Pide online, reserva mesa y descubre nuestros combos y promociones.">
+  <meta property="og:type" content="restaurant">
+  <meta property="og:image" content="Promocion.jpg">
+  <meta name="theme-color" content="#21321a">
+
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- AOS (scroll animations) -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script defer src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --leaf: #1f6f3a;
+      --leaf-2: #74c476; /* Green accent for dark theme */
+      --bark: #5a3e23;
+      --sand: #e6d6b8;
+      --bg-dark: linear-gradient(180deg,#07140a 0%, #0b1b10 50%, #07120b 100%);
+      --glass-bg: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      --muted: #9fb4a6;
+      --card-shadow: 0 12px 40px rgba(2,6,8,0.6);
+      --accent: var(--leaf-2);
+      --max-width: 1200px;
+      --text-dark: #eef6ef;
+      --text-muted-dark: #9fb4a6;
+      --border-dark: rgba(255,255,255,0.08);
+      --input-bg-dark: transparent;
+    }
+
+    /* Light Theme */
+    [data-theme="light"]{
+      --leaf: #68b36c;
+      --leaf-2: #9ed89b; /* Light green accent for light theme */
+      --bark: #7a5e43;
+      --sand: #a69688;
+      --bg-dark: linear-gradient(180deg,#fbfbf8,#f2f6f2);
+      --glass-bg: rgba(255,255,255,0.85);
+      --muted: #66756b;
+      --card-shadow: 0 12px 40px rgba(0,0,0,0.1);
+      --accent: var(--leaf-2);
+      --text-dark: #1a1a1a;
+      --text-muted-dark: #555;
+      --border-dark: rgba(0,0,0,0.1);
+      --input-bg-dark: #fff;
+      color-scheme: light;
+    }
+
+    /* Pacific Theme */
+    [data-theme="pacific"]{
+      --leaf: #106f85; /* Deeper ocean blue */
+      --leaf-2: #2bb7c9; /* Brighter ocean blue */
+      --bark: #caa472; /* Sand/driftwood color */
+      --sand: #e6d6b8; /* Lighter sand */
+      --bg-dark: linear-gradient(180deg, #0a1e2c 0%, #0e2b3a 50%, #0a1c25 100%); /* Deep ocean gradient */
+      --glass-bg: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      --muted: #a6c4cc;
+      --card-shadow: 0 12px 40px rgba(2,6,8,0.4);
+      --accent: var(--leaf-2);
+      --text-dark: #e0f2f7;
+      --text-muted-dark: #a6c4cc;
+      --border-dark: rgba(255,255,255,0.12);
+      --input-bg-dark: transparent;
+      color-scheme: dark;
+    }
+
+
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;
+      color: var(--text-dark);
+      background: var(--bg-dark);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+      scroll-behavior:smooth;
+      line-height:1.45;
+    }
+    .font-playfair{font-family:'Playfair Display',serif;}
+
+    /* PRELOADER */
+    #preloader {
+      position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background: var(--bg-dark); z-index:99999; flex-direction:column;
+    }
+    #preloader .logo {
+      width:86px; height:86px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.03);
+      box-shadow:0 10px 40px rgba(0,0,0,0.6);
+    }
+    #preloader .spinner { width:34px; height:34px; border:4px solid rgba(255,255,255,0.08); border-top-color:var(--leaf-2); border-radius:50%; animation:spin 1s linear infinite; }
+    @keyframes spin{ to { transform: rotate(360deg); } }
+
+    /* GLASS */
+    .glass{
+      background: var(--glass-bg);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 14px;
+      border: 1px solid var(--border-dark); /* Added border for clarity in light mode */
+    }
+
+    /* Buttons */
+    .btn-leaf {
+      background: linear-gradient(90deg,var(--leaf),var(--leaf-2));
+      color: var(--text-dark); /* Adjusted for theme compatibility */
+      font-weight:700;
+      transition: transform .12s ease, box-shadow .12s ease, opacity .12s;
+    }
+    .btn-leaf:hover{ transform: translateY(-3px); box-shadow: 0 12px 30px rgba(31,111,58,0.14); }
+    .btn-outline { border:1px solid var(--border-dark); color:var(--text-dark); background:transparent; }
+    .btn-outline:hover { background: rgba(0,0,0,0.05); } /* Hover for outline button */
+
+
+    /* HERO slider adjustments */
+    .slider-track{ display:flex; transition:transform .6s cubic-bezier(.22,.9,.2,1); width:100%; }
+    .slider-item{ flex:0 0 100%; position:relative; min-height:360px; overflow:hidden; }
+    .hero-img { width:100%; height:420px; object-fit:cover; transform-origin:center center; transition: transform 10s linear; }
+
+    /* ZOOM + FADE for hero */
+    .hero-zoom { transform: scale(1.03); transition: transform 12s ease; }
+    .hero-zoom.pause { transition: none; }
+
+    /* Typing / fade headline */
+    .typewriter {
+      display:inline-block; overflow:hidden; white-space:nowrap; border-right: 2px solid rgba(255,255,255,0.12);
+      animation: caret 1s steps(1) infinite;
+    }
+    @keyframes caret { 50% { border-color: transparent; } }
+
+    /* Parallax sections */
+    .parallax {
+      background-attachment: fixed;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    /* Menu cards 3D */
+    .card-tilt { transition: transform .36s cubic-bezier(.2,.9,.2,1), box-shadow .36s; border-radius:14px; overflow:hidden; transform-style: preserve-3d; perspective: 1000px; }
+    .card-inner { transition: transform .45s cubic-bezier(.2,.9,.2,1); transform-origin:center center; transform-style:preserve-3d; }
+    .card-tilt:hover .card-inner { transform: rotateX(6deg) rotateY(-6deg) translateZ(6px) scale(1.02); box-shadow: var(--card-shadow); }
+    .card-tilt img { display:block; width:100%; height:220px; object-fit:cover; backface-visibility:hidden; }
+
+    .food-tooltip {
+      position:absolute; left:12px; right:12px; bottom:12px; background: rgba(2,6,3,0.9); color:#eaf6ea; padding:10px; border-radius:10px; font-size:13px; opacity:0; transform:translateY(10px); transition:all .22s;
+      pointer-events:none;
+    }
+    .card-tilt:hover .food-tooltip { opacity:1; transform:translateY(0); }
+
+    /* Recommended badge */
+    .badge-reco { position:absolute; top:12px; left:12px; background:linear-gradient(90deg,#ffd166,var(--leaf-2)); color:#1b2a14; font-weight:800; padding:6px 10px; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,0.25); z-index:20; }
+
+    /* Gallery hover overlay and mobile double tap support */
+    .gallery > div { position:relative; overflow:hidden; border-radius:10px; }
+    .gallery img { width:100%; height:140px; object-fit:cover; transform-origin:center center; transition: transform .36s ease, filter .36s ease; will-change: transform; }
+    .gallery .overlay {
+      position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg, rgba(0,0,0,0.0), rgba(0,0,0,0.45)); color:white; font-weight:700; opacity:0; transform:translateY(6px); transition:opacity .22s, transform .22s;
+      pointer-events:none;
+    }
+    .gallery > div:hover img, .gallery > div.touch-active img { transform: scale(1.08); filter:brightness(0.9); }
+    .gallery > div:hover .overlay, .gallery > div.touch-active .overlay { opacity:1; transform:translateY(0); pointer-events:none; }
+
+    /* Mobile bottom nav */
+    .mobile-nav { position:fixed; bottom:0; left:0; right:0; background:rgba(2,8,3,0.85); display:flex; justify-content:space-around; padding:8px 0; z-index:60; border-top:1px solid rgba(255,255,255,0.04); }
+    [data-theme="light"] .mobile-nav { background: rgba(255,255,255,0.9); border-top: 1px solid rgba(0,0,0,0.1); }
+    [data-theme="light"] .mobile-nav a { color: #333; }
+    .mobile-nav a { color:var(--text-dark); font-size:12px; text-align:center; }
+
+    /* small utilities */
+    .chip{ background: rgba(255,255,255,0.03); padding:6px 10px; border-radius:999px; color:var(--muted); font-weight:600; font-size:13px;}
+    [data-theme="light"] .chip { background: rgba(0,0,0,0.05); color: #444; }
+    .reveal{ opacity:0; transform: translateY(8px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible{ opacity:1; transform: translateY(0); }
+
+    /* accessibility focus */
+    a:focus, button:focus, input:focus { outline: 3px solid rgba(146,200,132,0.18); outline-offset: 3px; }
+
+    @media (max-width: 640px){
+      .gallery img { height:120px; }
+      .hero-img { height:300px; }
+      .slider-item .badge { display:none; }
+    }
+
+    /* CUSTOM SCROLLBAR for Cart Drawer */
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--leaf-2); border-radius: 10px; border: 2px solid rgba(255,255,255,0.0); }
+    [data-theme="light"] .custom-scrollbar::-webkit-scrollbar-thumb { border-color: rgba(0,0,0,0.1); }
+
+
+    /* Leaf animation */
+    .floating-leaf {
+      position: absolute;
+      width: 40px; height: 40px;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-leaf"><path d="M17 14c-1.66 2.76-4 4.5-7 5.5-3-1-5.34-2.74-7-5.5C1 11.24 1 8.5 4 6s7-4 10-3 5 2 7 5.5c1.66 2.76 1.66 5.5-1 8.5z"/><path d="M12 2v20"/></svg>'); /* Generic leaf SVG */
+      background-size: contain;
+      background-repeat: no-repeat;
+      color: var(--leaf-2); /* Use accent color for leaves */
+      opacity: 0.6;
+      animation: floatAndRotate 15s infinite ease-in-out;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      will-change: transform, opacity;
+    }
+
+    @keyframes floatAndRotate {
+      0% { transform: translateY(0) rotateX(0deg) rotateY(0deg) scale(0.8); opacity: 0.6; }
+      25% { transform: translateY(-20px) rotateX(20deg) rotateY(10deg) scale(1); opacity: 0.8; }
+      50% { transform: translateY(0) rotateX(0deg) rotateY(0deg) scale(0.8); opacity: 0.6; }
+      75% { transform: translateY(20px) rotateX(-20deg) rotateY(-10deg) scale(1); opacity: 0.8; }
+      100% { transform: translateY(0) rotateX(0deg) rotateY(0deg) scale(0.8); opacity: 0.6; }
+    }
+
+    .floating-leaf:nth-child(2) { animation-delay: 3s; animation-duration: 18s; left: 10%; transform: scale(0.7); }
+    .floating-leaf:nth-child(3) { animation-delay: 6s; animation-duration: 12s; right: 15%; transform: scale(0.9); }
+    .floating-leaf:nth-child(4) { animation-delay: 9s; animation-duration: 20s; left: 5%; transform: scale(0.6); }
+
+    /* Button "Añadir" pulse */
+    .btn-add-to-cart.pulse-effect {
+      animation: pulseCart 0.3s ease-out;
+    }
+
+    @keyframes pulseCart {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    /* Cart Drawer new look */
+    #cartDrawer {
+      background: linear-gradient(180deg, rgba(40,30,10,0.96), rgba(15,10,4,0.98)), url('https://www.transparenttextures.com/patterns/wood-pattern.png');
+      background-size: cover;
+      backdrop-filter: blur(10px);
+      color: #f6f3ea;
+      border-left: 4px solid var(--leaf-2);
+    }
+    [data-theme="light"] #cartDrawer {
+      background: rgba(255,255,255,0.95);
+      color: #333;
+      border-left-color: var(--leaf-2);
+    }
+    [data-theme="pacific"] #cartDrawer {
+      background: linear-gradient(180deg, rgba(10,20,30,0.96), rgba(5,15,25,0.98)), url('https://www.transparenttextures.com/patterns/rough-sketch.png'); /* A different texture */
+      color: var(--text-dark);
+      border-left-color: var(--leaf-2);
+    }
+
+    /* Floating Cart Bubble */
+    #floatingCart {
+      background:linear-gradient(90deg,var(--leaf-2),var(--leaf));
+      color:var(--text-dark); /* Ensure text is visible */
+    }
+    [data-theme="light"] #floatingCart {
+      background:linear-gradient(90deg,var(--leaf-2),var(--leaf));
+      color:#04150b; /* Darker text for light background */
+    }
+    [data-theme="pacific"] #floatingCart {
+      background:linear-gradient(90deg,var(--leaf-2),var(--leaf));
+      color:var(--text-dark);
+    }
+  </style>
+
+  <!-- JSON-LD schema.org (Restaurant) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "La Paila de Mi Abuela",
+    "image": ["Promocion.jpg","Encocao de camaron.png"],
+    "telephone": "+573001234567",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Cra 7 # 45 - 10",
+      "addressLocality": "Quibdó",
+      "addressRegion": "Chocó",
+      "addressCountry": "CO"
+    },
+    "servesCuisine": ["Colombiana", "Pacífico"],
+    "url": window?.location?.href || "",
+    "priceRange": "$$"
+  }
+  </script>
+</head>
+<body>
+
+  <!-- PRELOADER -->
+  <div id="preloader" role="status" aria-live="polite">
+    <div class="logo" aria-hidden="true">
+      <img src="LOGO PAILA.png" alt="Logo" style="width:66px; height:66px; object-fit:cover; border-radius:10px" loading="lazy">
+    </div>
+    <div class="spinner" aria-hidden="true" style="margin-top:12px"></div>
+    <div style="margin-top:10px; color:rgba(255,255,255,0.8)">Cargando La Paila de Mi Abuela...</div>
+  </div>
+
+  <!-- CART DRAWER -->
+<div id="cartOverlay" class="fixed inset-0 hidden bg-black/70 z-40" onclick="closeCart()"></div>
+<aside id="cartDrawer" class="fixed top-0 right-0 w-full sm:w-[420px] h-full z-50 translate-x-full transition-transform duration-500 ease-in-out">
+  
+  <div class="flex justify-between items-center p-6 border-b border-white/10">
+    <h3 class="text-2xl font-playfair font-bold">Tu Pedido 🍃</h3>
+    <button onclick="closeCart()" class="text-white text-xl font-bold hover:text-[var(--leaf-2)] transition">✕</button>
+  </div>
+
+  <div id="cartItems" class="overflow-y-auto flex-1 p-6 space-y-4 custom-scrollbar"></div>
+
+  <div class="p-6 border-t border-white/10">
+    <div class="flex justify-between items-center mb-4">
+      <span class="text-lg font-semibold text-[var(--text-muted-dark)]">Total</span>
+      <span id="cartTotal" class="text-3xl font-extrabold text-[var(--leaf-2)]">$0</span>
+    </div>
+    <button onclick="checkout()" class="w-full p-4 rounded-xl font-bold text-lg btn-leaf">
+      <span class="animate-pulse inline-block mr-2">💬</span>Enviar Pedido por WhatsApp
+    </button>
+  </div>
+</aside>
+
+<!-- 🌿 BURBUJA FLOTANTE DEL CARRITO -->
+<button id="floatingCart" onclick="openCart()" class="fixed bottom-6 right-6 z-50 shadow-lg rounded-full flex items-center justify-center transition hover:scale-110"
+  style="width:70px; height:70px; font-weight:800;">
+  🧺
+  <span id="cartCountBubble" class="absolute top-2 right-2 bg-red-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+</button>
+
+
+  <!-- NAV -->
+  <nav class="max-w-[var(--max-width)] mx-auto p-4 flex items-center gap-6 z-40 relative" role="navigation" aria-label="Main navigation">
+    <div class="flex items-center gap-4">
+      <img src="LOGO PAILA.png" alt="Logo La Paila de Mi Abuela" class="w-16 h-12 object-cover rounded-md" loading="lazy" decoding="async">
+      <div>
+        <div class="font-playfair text-xl font-bold">La Paila de Mi Abuela</div>
+        <div class="text-xs text-[var(--text-muted-dark)]">Sabor tradicional • Quibdó</div>
+      </div>
+    </div>
+
+    <div class="ml-auto hidden md:flex items-center gap-4">
+      <a href="#menu" class="text-[var(--text-dark)] hover:text-[var(--sand)] transition">Menú</a>
+      <a href="#promos" class="text-[var(--text-dark)] hover:text-[var(--sand)] transition">Promos</a>
+      <a href="#chefs" class="text-[var(--text-dark)] hover:text-[var(--sand)] transition">Chefs</a>
+      <a href="#reserva" class="text-[var(--text-dark)] hover:text-[var(--sand)] transition">Reservas</a>
+      <a href="#contacto" class="text-[var(--text-dark)] hover:text-[var(--sand)] transition">Contacto</a>
+
+      <button id="themeToggle" class="btn-outline px-3 py-2 rounded-lg" aria-pressed="false" aria-label="Cambiar tema">Tema</button>
+
+      <button onclick="openCart()" class="btn-leaf px-4 py-2 rounded-lg ml-4 flex items-center gap-2" aria-label="Abrir carrito">
+        Pedido (<span id="cartCountDesktop">0</span>)
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO / SLIDER -->
+  <header class="max-w-[var(--max-width)] mx-auto mt-6" role="banner">
+    <div class="relative rounded-2xl overflow-hidden reveal" id="promoSlider" style="margin:0 auto;">
+      <!-- Floating Leaves -->
+      <div class="floating-leaf" style="top: 10%; left: 5%;"></div>
+      <div class="floating-leaf" style="top: 30%; right: 10%;"></div>
+      <div class="floating-leaf" style="bottom: 20%; left: 20%;"></div>
+      <div class="floating-leaf" style="top: 50%; right: 5%;"></div>
+
+      <button id="prevSlide" aria-label="Anterior slide" class="absolute left-3 top-1/2 -translate-y-1/2 z-30 p-2 bg-black/30 rounded-full text-white hover:bg-black/50 transition">‹</button>
+      <button id="nextSlide" aria-label="Siguiente slide" class="absolute right-3 top-1/2 -translate-y-1/2 z-30 p-2 bg-black/30 rounded-full text-white hover:bg-black/50 transition">›</button>
+
+      <div class="slider-track" id="sliderTrack" aria-live="polite">
+        <div class="slider-item" data-aos="fade-up">
+          <img src="Promocion.jpg" alt="Promoción destacada" class="hero-img hero-zoom" loading="lazy" decoding="async">
+          <div class="absolute inset-0 bg-black/30 flex flex-col justify-center items-start p-10">
+            <span class="badge mb-2 bg-[var(--leaf-2)] text-black font-bold px-3 py-1 rounded-full">🔥 PROMO DESTACADA</span>
+        </div>
+        </div>
+
+        <div class="slider-item" data-aos="fade-up">
+          <img src="LUNES.jpg" alt="Promoción del lunes" class="hero-img" loading="lazy" decoding="async">
+           <div class="absolute inset-0 bg-black/30 flex flex-col justify-center items-start p-10">
+            <span class="badge mb-2 bg-yellow-400 text-black font-bold px-3 py-1 rounded-full">📅 LUNES DE ANTOJO</span>
+  
+          </div>
+        </div>
+      </div>
+
+      <div id="sliderIndicators" class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2" role="tablist" aria-label="Indicadores del slider">
+        <div class="w-3 h-3 bg-white/40 rounded-full" role="tab" aria-selected="false"></div>
+        <div class="w-3 h-3 bg-white/40 rounded-full" role="tab" aria-selected="false"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO TEXT -->
+  <div class="max-w-[var(--max-width)] mx-auto mt-6 reveal">
+    <div class="glass rounded-2xl p-8" data-aos="fade-up" data-aos-delay="80">
+      <h1 class="text-4xl md:text-5xl font-playfair font-bold leading-tight">Comida que abraza el alma</h1>
+      <p class="mt-4 text-[var(--text-muted-dark)] max-w-2xl">Recetas de la abuela, ingredientes cosechados cerca del río y técnicas tradicionales del Pacífico. Ven por un plato que combina la selva y la costa en armonía.</p>
+
+      <div class="mt-6 flex gap-4 flex-wrap">
+        <a href="#menu" class="btn-leaf px-6 py-3 rounded-2xl font-bold">Ver menú completo</a>
+        <a href="#reserva" class="btn-outline px-6 py-3 rounded-2xl">Reservar mesa</a>
+        <a href="https://api.whatsapp.com/send?phone=573106684360" class="px-4 py-3 rounded-2xl" style="background:linear-gradient(90deg,#2ecc71,#16a085); color:#02110a; font-weight:700; display:flex; align-items:center; gap:8px;">
+          WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="max-w-[var(--max-width)] mx-auto border-t border-white/5 mt-10"></div>
+  <section class="max-w-[var(--max-width)] mx-auto mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 px-4 reveal">
+    <div class="glass p-4 rounded-lg text-center" data-aos="fade-up">
+      <div class="font-bold text-sm">Entrega Rápida</div>
+      <div class="text-xs text-[var(--text-muted-dark)]">30-50 min garantizados</div>
+    </div>
+    <div class="glass p-4 rounded-lg text-center" data-aos="fade-up" data-aos-delay="60">
+      <div class="font-bold text-sm">Sabor Local</div>
+      <div class="text-xs text-[var(--text-muted-dark)]">Ingredientes 100% Chocoanos</div>
+    </div>
+    <div class="glass p-4 rounded-lg text-center" data-aos="fade-up" data-aos-delay="120">
+      <div class="font-bold text-sm">Pago Seguro</div>
+      <div class="text-xs text-[var(--text-muted-dark)]">Todos los métodos</div>
+    </div>
+    <div class="glass p-4 rounded-lg text-center" data-aos="fade-up" data-aos-delay="180">
+      <div class="font-bold text-sm">Reserva Fácil</div>
+      <div class="text-xs text-[var(--text-muted-dark)]">Asegura tu mesa en 1 minuto</div>
+    </div>
+  </section>
+
+  <!-- MENU with filters -->
+  <section id="menu" class="max-w-[var(--max-width)] mx-auto mt-12 p-6">
+    <h2 class="text-3xl md:text-4xl font-playfair font-bold mb-6" data-aos="fade-right">Menú de la Abuela 🥘</h2>
+    <div class="mb-8 text-center" data-aos="fade-up">
+</div>
+<div class="mb-8 text-center" data-aos="fade-up">
+  <a href="Visualizacion V3/index.html"
+     class="btn-leaf px-6 py-3 rounded-2xl font-bold text-lg inline-block shadow-lg hover:scale-105 transition">
+    📊 Ver Visualizaciónes
+  </a>
+</div>
+
+
+
+    <div class="glass p-4 rounded-xl mb-6 grid grid-cols-1 md:grid-cols-4 gap-4 items-center" data-aos="fade-up">
+      <input id="searchInput" oninput="debouncedFilter()" class="col-span-1 md:col-span-2 p-3 rounded-lg bg-[var(--input-bg-dark)] border border-[var(--border-dark)] text-[var(--text-dark)]" placeholder="Buscar plato o ingrediente (ej: encocado, pescado)" aria-label="Buscar plato">
+ 
+      <select id="catSelect" onchange="filterMenu()" class="p-3 rounded-lg bg-[var(--input-bg-dark)] border border-[var(--border-dark)] text-[var(--text-dark)]" aria-label="Seleccionar categoría">
+        <option value="">— Todas las Categorías —</option>
+        <option value="principal">Principales</option>
+        <option value="sopa">Sopas</option>
+        <option value="entrada">Entradas</option>
+        <option value="postre">Postres</option>
+        <option value="mar">Mariscos</option>
+      </select>
+
+      <div class="flex gap-2 items-center">
+        <label class="text-sm text-[var(--text-muted-dark)]">Ordenar:</label>
+        <select id="sortSelect" onchange="filterMenu()" class="p-2 bg-[var(--input-bg-dark)] border border-[var(--border-dark)] rounded text-[var(--text-dark)]">
+          <option value="default">Por defecto</option>
+          <option value="price-asc">Precio: menor → mayor</option>
+          <option value="price-desc">Precio: mayor → menor</option>
+          <option value="popular">Más pedido</option>
+        </select>
+        
+      </div>
+
+    </div>
+
+    <div class="menu-grid grid grid-cols-1 md:grid-cols-3 gap-8" id="menuGrid" aria-live="polite"></div>
+  </section>
+
+  <!-- PROMOS (parallax background) -->
+  <section id="promos" class="max-w-7xl mx-auto p-6 mt-8 reveal">
+    <h2 class="text-4xl font-playfair font-bold mb-8 border-b border-[var(--accent)] pb-2">Promociones y Combos Especiales ✨</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="glass p-6 rounded-xl border-t-4 border-[var(--accent)]">
+        <div class="badge mb-2 bg-[var(--leaf-2)] text-black font-bold px-3 py-1 rounded-full">🎉 HOY</div>
+        <div class="font-bold text-2xl">Combo Familiar Pacífico</div>
+        <p class="text-sm text-[var(--text-muted-dark)] mt-2">Incluye: Encocado de Pescado, 4 x Tamal del Chocó, 1 Sancocho y 4 bebidas.</p>
+        <div class="mt-4 flex justify-between items-center">
+            <div class="font-extrabold text-2xl text-[var(--accent)]">$85.000</div>
+            <a href="https://api.whatsapp.com/send?phone=573106684360" class="btn-leaf p-3 rounded-xl text-sm">Pedir Combo</a>
+        </div>
+      </div>
+      <div class="glass p-6 rounded-xl border-t-4 border-[var(--accent)]">
+        <div class="badge mb-2" style="background:linear-gradient(90deg,var(--accent),#d86214); color: #1b2a14;">🕒 3PM - 5PM</div>
+        <div class="font-bold text-2xl">Hora Feliz en Entradas</div>
+        <p class="text-sm text-[var(--text-muted-dark)] mt-2">¡2x1 en nuestras Empanadas de Camarón y Bolitas de Yuca! De Lunes a Viernes.</p>
+        <div class="mt-4 flex justify-between items-center">
+            <div class="font-extrabold text-2xl text-[var(--accent)]">Aprovecha</div>
+            <a href="#menu" class="btn-outline p-3 rounded-xl text-sm">Ver Entradas</a>
+        </div>
+      </div>
+      <div class="glass p-6 rounded-xl border-t-4 border-[var(--accent)]">
+        <div class="badge mb-2 bg-[var(--leaf-2)] text-black font-bold px-3 py-1 rounded-full">🎁 DELIVERY</div>
+        <div class="font-bold text-2xl">Postre de la Casa Gratis</div>
+        <p class="text-sm text-[var(--text-muted-dark)] mt-2">Recibe un Postre de Leche y Panela GRATIS en todos los pedidos superiores a $50.000.</p>
+        <div class="mt-4 flex justify-between items-center">
+            <div class="font-extrabold text-2xl text-[var(--accent)]">¡Deleita!</div>
+            <a href="#menu" class="btn-leaf p-3 rounded-xl text-sm">Comprar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHEFS -->
+  <section id="chefs" class="max-w-[var(--max-width)] mx-auto p-6 mt-12 reveal">
+    <h2 class="text-2xl md:text-3xl font-playfair font-bold mb-6">Nuestros Chefs y la Tradición 👨‍🍳👩‍🍳</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="glass p-6 rounded-xl text-center" data-aos="fade-up">
+        <img src="CHEF.jpg" alt="Doña Matilde" class="w-32 h-32 object-cover rounded-full mx-auto mb-4 border-4 border-[var(--leaf-2)]" loading="lazy" decoding="async">
+        <h4 class="font-bold text-xl">Doña Matilde</h4>
+        <div class="text-sm mb-2 text-[var(--text-muted-dark)]">Fundadora y Jefa de Cocina</div>
+        <p class="text-[var(--text-muted-dark)] text-sm">La guardiana de las recetas originales. Su sazón es el corazón de "La Paila de Mi Abuela".</p>
+      </div>
+      <div class="glass p-6 rounded-xl text-center" data-aos="fade-up" data-aos-delay="80">
+        <img src="Julian.jpg" alt="Chef Julián" class="w-32 h-32 object-cover rounded-full mx-auto mb-4 border-4 border-[var(--leaf-2)]" loading="lazy" decoding="async">
+        <h4 class="font-bold text-xl">Chef Julián</h4>
+        <div class="text-sm mb-2 text-[var(--text-muted-dark)]">Innovación y Platos de Mar</div>
+        <p class="text-[var(--text-muted-dark)] text-sm">Aporta técnicas modernas, manteniendo la esencia chocoana. Experto en Encocados.</p>
+      </div>
+      <div class="glass p-6 rounded-xl text-center" data-aos="fade-up" data-aos-delay="160">
+        <img src="Sofia.jpg" alt="Asistente Sofía" class="w-32 h-32 object-cover rounded-full mx-auto mb-4 border-4 border-[var(--leaf-2)]" loading="lazy" decoding="async">
+        <h4 class="font-bold text-xl">Asistente Sofía</h4>
+        <div class="text-sm mb-2 text-[var(--text-muted-dark)]">Preparaciones Frescas y Postres</div>
+        <p class="text-[var(--text-muted-dark)] text-sm">Encargada de la selección de frutas y la elaboración de todos nuestros postres artesanales.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="max-w-[var(--max-width)] mx-auto border-t border-[var(--border-dark)] mt-10"></div>
+
+  <!-- GALLERY + REVIEWS -->
+  <div class="max-w-[var(--max-width)] mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 p-6 mt-8">
+    <div class="md:col-span-2">
+      <section id="galeria" class="mb-8 reveal">
+        <h3 class="text-2xl font-bold mb-4">Galería de Sabores 📸</h3>
+        <div class="grid gallery grid-cols-3 gap-3" id="galleryGrid"></div>
+      </section>
+
+      <section class="mt-8 reveal">
+        <h3 class="text-2xl font-bold mb-4">Lo que dicen nuestros clientes 💬</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="reviewsGrid"></div>
+
+        <!-- Add review form (localStorage) -->
+        <div class="glass p-4 rounded-xl mt-6">
+          <h4 class="font-bold mb-2">Deja tu reseña</h4>
+          <form id="reviewForm" onsubmit="submitReview(event)" class="grid grid-cols-1 gap-2">
+            <input id="rv_name" class="p-2 rounded bg-[var(--input-bg-dark)] border border-[var(--border-dark)] text-[var(--text-dark)]" placeholder="Nombre (ej: María C.)" required>
+            <textarea id="rv_text" class="p-2 rounded bg-[var(--input-bg-dark)] border border-[var(--border-dark)] text-[var(--text-dark)]" placeholder="Tu opinión..." required></textarea>
+            <div class="flex gap-2">
+              <button class="btn-leaf px-4 py-2 rounded">Enviar</button>
+              <button type="button" class="btn-outline px-4 py-2 rounded" onclick="clearReviews()">Borrar reseñas (demo)</button>
+            </div>
+            <small class="text-xs text-[var(--text-muted-dark)]">Tus reseñas se guardan en tu navegador (LocalStorage) para demo.</small>
+          </form>
+        </div>
+      </section>
+    </div>
+
+   <div>
+        <section id="nosotros" class="mb-8 reveal">
+            <h3 class="text-2xl font-bold mb-4">Nuestra Historia (Línea de Tiempo) 🗓️</h3>
+            <div class="timeline glass p-6 rounded-xl border-l-4 border-[var(--accent)]">
+                <div class="tl-item mb-4"><strong>2010</strong> - Receta familiar nace en cocina casera.</div>
+                <div class="tl-item mb-4"><strong>2015</strong> - Participamos en ferias y eventos locales.</div>
+                <div class="tl-item mb-4"><strong>2019</strong> - Apertura del primer local en Quibdó.</div>
+                <div class="tl-item mb-0"><strong>2024</strong> - Digitalizamos el servicio y lanzamos la web.</div>
+            </div>
+        </section>
+      <section id="faq" class="mt-8 reveal">
+        <h3 class="text-2xl font-bold mb-4">Preguntas Frecuentes (FAQ) ❓</h3>
+        <div class="space-y-3">
+          <details class="glass p-4 rounded-lg"><summary class="font-bold">¿Hacen domicilios fuera de Quibdó?</summary><p class="mt-2 text-[var(--text-muted-dark)]">Actualmente solo cubrimos la zona urbana de Quibdó. Estamos trabajando para expandirnos pronto.</p></details>
+          <details class="glass p-4 rounded-lg"><summary class="font-bold">¿Cómo puedo hacer una reservación?</summary><p class="mt-2 text-[var(--text-muted-dark)]">Usa el formulario de Reservas o envíanos un WhatsApp con los detalles.</p></details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- RESERVA -->
+  <section id="reserva" class="max-w-[var(--max-width)] mx-auto p-6 mt-8 reveal">
+    <h2 class="text-2xl md:text-3xl font-playfair font-bold mb-6">Reserva tu Mesa 🍽️</h2>
+    <form id="reservaForm" class="glass p-6 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-4" onsubmit="submitReserva(event)">
+      <input id="r_name" placeholder="Nombre completo" class="p-3 rounded-lg bg-[var(--input-bg-dark)] border border-[var(--border-dark)] text-[var(--text-dark)]" required>
+      <input id="r_tel" placeholder="Teléfono / WhatsApp (Ej: 3001234567)" class="p-3 rounded-lg bg-[var(--input-bg-dark)] border border-[var(--border-dark)] text-[var(--text-dark)]" type="tel" pattern="[0-9]{10}" required>
+      <input id="r_date" type="date" class="p-3 rounded-lg bg-[var(--input-bg-dark)] border border-[var(--border-dark)] text-[var(--text-dark)]" required>
+      <input id="r_time" type="time" class="p-3 rounded-lg bg-[var(--input-bg-dark)] border border-[var(--border-dark)] text-[var(--text-dark)]" required>
+      <select id="r_people" class="p-3 rounded-lg bg-[var(--input-bg-dark)] border border-[var(--border-dark)] text-[var(--text-dark)]">
+        <option value="1">1 Persona</option><option value="2">2 Personas</option><option value="3">3 Personas</option><option value="4">4 Personas</option><option value="5">5 Personas</option><option value="6">6 Personas</option><option value="7+">Más de 6</option>
+      </select>
+      <textarea id="r_notes" placeholder="Motivo o comentarios especiales" class="p-3 rounded-lg bg-[var(--input-bg-dark)] border border-[var(--border-dark)] text-[var(--text-dark)] md:col-span-2"></textarea>
+      <button class="btn-leaf p-3 rounded-xl md:col-span-2 font-bold" type="submit">Confirmar Reserva por WhatsApp</button>
+    </form>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto" class="max-w-[var(--max-width)] mx-auto p-6 mt-12 reveal">
+    <h2 class="text-2xl md:text-3xl font-playfair font-bold mb-6">Contacto & Ubicación 📍</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="glass p-6 rounded-xl">
+        <div class="text-xl font-bold mb-2">Información</div>
+        <p class="text-[var(--text-muted-dark)] mt-2"><strong>Dirección:</strong> Cra 7 # 45 - 10, Quibdó, Chocó.</p>
+        <p class="text-[var(--text-muted-dark)]"><strong>Horario:</strong> Lun-Dom de 11:00 am a 10:00 pm.</p>
+        <p class="text-[var(--text-muted-dark)]"><strong>Teléfono:</strong> <a href="tel:+573106684360" class="text-[var(--leaf-2)] hover:underline transition">+57 310 668 4360</a></p>
+        <p class="text-[var(--text-muted-dark)]"><strong>Email:</strong> <a href="mailto:contacto@lapailademiabuela.com" class="text-[var(--leaf-2)] hover:underline transition">contacto@lapailademiabuela.com</a></p>
+
+        <div class="mt-4 flex gap-3">
+          <a href="#" class="chip">Instagram</a>
+          <a href="#" class="chip">Facebook</a>
+          <a href="#" class="chip">TikTok</a>
+        </div>
+
+        <!-- Newsletter (simulada) -->
+        <div class="mt-6">
+          <h4 class="font-bold mb-2">Recibe recetas y novedades</h4>
+          <form id="newsletterForm" class="flex gap-2" onsubmit="subscribeNews(event)">
+            <input id="news_email" type="email" placeholder="Tu correo" required class="p-2 rounded bg-[var(--input-bg-dark)] border border-[var(--border-dark)] flex-1 text-[var(--text-dark)]">
+            <button class="btn-leaf px-4 rounded">Suscribir</button>
+          </form>
+     
+        </div>
+      </div>
+
+      <!-- MAP -->
+      <iframe title="Ubicación en Quibdó" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15876.60250628373!2d-76.66699478332158!3d5.694857850027771!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e42f9d8542c3f59%3A0x6335191244f77c44!2sQuibd%C3%B3%2C%20Choc%C3%B3!5e0!3m2!1ses!2sco!4v1700000000000!5m2!1ses!2sco" class="w-full h-64 rounded-xl shadow-xl" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="max-w-[var(--max-width)] mx-auto p-6 mt-12 border-t border-[var(--border-dark)] text-[var(--text-muted-dark)] reveal">
+    <div class="flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+      <div>
+        <strong>La Paila de Mi Abuela</strong>
+        <div class="text-sm">© 2025 • Todos los derechos reservados • Sabor del Pacífico.</div>
+      </div>
+      <div class="text-sm mt-2 md:mt-0">Diseñado y Desarrollado por: David Hinestroza • Ingeniería de Sistemas</div>
+    </div>
+  </footer>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <div class="mobile-nav md:hidden" aria-hidden="false">
+    <a href="#menu">🍲<br><span style="font-size:11px">Menú</span></a>
+    <a href="#promos">🔥<br><span style="font-size:11px">Promos</span></a>
+    <a href="#reserva">📅<br><span style="font-size:11px">Reservar</span></a>
+    <a href="#contacto">📍<br><span style="font-size:11px">Contacto</span></a>
+  </div>
+
+  <!-- FLOATING CART BUTTON (mobile) -->
+  <button id="mobileCartButton" onclick="openCart()" class="fixed right-4 bottom-20 md:hidden bg-[var(--leaf)] text-[var(--text-dark)] p-3 rounded-full z-50 shadow-lg">Pedido (<span id="cartCountMobile">0</span>)</button>
+
+  <!-- MODAL DETAIL -->
+  <div id="modalBack" class="fixed inset-0 hidden items-center justify-center z-60" aria-hidden="true" style="background:rgba(2,6,3,0.85);">
+    <div class="glass p-6 rounded-xl max-w-4xl w-11/12" role="dialog" aria-label="Detalle del producto">
+      <div class="flex justify-end mb-4">
+        <button onclick="closeModal()" class="text-[var(--text-muted-dark)]">✕</button>
+      </div>
+      <div id="modalDetailContent" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start"></div>
+      <div class="mt-6 flex gap-4 items-center border-t border-[var(--border-dark)] pt-4">
+        <label for="modalQty" class="font-bold text-lg">Cantidad:</label>
+        <div class="flex items-center border border-[var(--border-dark)] rounded-full overflow-hidden">
+          <button onclick="changeModalQty(-1)" class="p-2 text-[var(--text-dark)]">−</button>
+          <input id="modalQty" type="number" min="1" value="1" class="p-1 w-12 text-center bg-transparent border-none text-[var(--text-dark)]" aria-label="Cantidad">
+          <button onclick="changeModalQty(1)" class="p-2 text-[var(--text-dark)]">+</button>
+        </div>
+        <button id="modalAddBtn" class="btn-leaf p-3 rounded-xl flex-1 font-bold">Agregar al Pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-notification" role="status" aria-live="polite" style="position:fixed; left:50%; transform:translateX(-50%); bottom:22px; z-index:70; padding:10px 18px; border-radius:10px; background:var(--leaf-2); color:#02110a; display:none; font-weight:700;">Notificación</div>
+
+  <!-- BACK TO TOP -->
+  <button id="backToTop" onclick="scrollToTop()" aria-label="Subir" title="Volver arriba" style="display:none; position:fixed; right:18px; bottom:90px; z-index:999; background:var(--bark); color:white; padding:10px 12px; border-radius:999px;">↑</button>
+
+  <!-- SCRIPTS (defer) -->
+  <script>
+  // ========= Data (mejoradas descripciones) =========
+  const platos = [
+    { id:1, nombre:'Bandeja Paisa Clásica', cat:'principal', precio:28000, img:'Bandeja Paisa.jpg',
+      desc:'Un homenaje a la abundancia: frijoles cremosos, carne sazonada, chicharrón crocante, huevo frito, tajada y arepa. Plato contundente para compartir calor y tradición.',
+      ingred:['Frijol','Arroz','Carne molida','Huevo','Chicharrón'], peso:'800 g', cal:950, chef:'Adobo familiar y fuego lento', popular: true },
+
+    { id:2, nombre:'Sancocho de Gallina Criolla', cat:'sopa', precio:22000, img:'Sancocho de gallina.jpg',
+      desc:'Caldo reconfortante de la abuela: gallina criolla, yuca, plátano y mazorca. Cocción lenta que despierta recuerdos y nutre el alma.',
+      ingred:['Gallina','Yuca','Plátano','Mazorca'], peso:'700 g', cal:420, chef:'Cocido a fuego lento', popular: false },
+
+    { id:3, nombre:'Arroz con Coco y Pescado Frito', cat:'mar', precio:26000, img:'Arroz con coco y Pescado.jpg',
+      desc:'Arroz perfumado en leche de coco, ligeramente dulce, acompañado de filete de pescado fresco frito y ensalada crujiente. Sabor caribeño en equilibrio.',
+      ingred:['Arroz','Coco','Pescado Fresco'], peso:'650 g', cal:620, chef:'Coco de la región', popular: true },
+
+    { id:4, nombre:'Encocado de Pescado Chocoano', cat:'mar', precio:32000, img:'encocado-de-pescado.jpg',
+      desc:'Plato emblemático: pescado en salsa cremosa de coco, cilantro cimarrón y especias locales. Texturas suaves y aromas que recuerdan la costa.',
+      ingred:['Pescado','Coco','Cilantro','Achiote','Patacones'], peso:'700 g', cal:680, chef:'Cocción con hierbas de monte', popular: true },
+
+    { id:5, nombre:'Tapao de Pescado', cat:'mar', precio:30000, img:'tapao-pacifico-1024x576.jpg',
+      desc:'Guiso de mar con camarones y plátano verde, cuerpo y sabor ahumado. Plato ideal para mojar con arroz de coco y compartir en familia.',
+      ingred:['Camarón','Plátano verde','Coco','Cebolla'], peso:'700 g', cal:720, chef:'Guiso contundente del Pacífico', popular:false },
+
+    { id:6, nombre:'Arroz Atollado con Camarones', cat:'mar', precio:25000, img:'arroz-con-camarones-3031.jpg',
+      desc:'Arroz meloso con camarones jugosos, vegetales y un refrito aromático que aporta profundidad. Perfecto para un almuerzo reconfortante.',
+      ingred:['Arroz','Camarón','Ajo','Pimentón'], peso:'650 g', cal:600, chef:'Refrito tradicional', popular:false },
+
+    { id:7, nombre:'Bocachico Frito', cat:'principal', precio:24000, img:'bocachico.jpg',
+      desc:'Pescado entero dorado y crocante por fuera, jugoso por dentro. Servido con patacones y ensalada fresca para balancear sabores.',
+      ingred:['Pescado','Plátano','Ensalada'], peso:'700 g', cal:700, chef:'Frito al momento', popular:false },
+
+    { id:8, nombre:'Cazuela de Mariscos Premium', cat:'mar', precio:35000, img:'Cazuela de marisco.jpg',
+      desc:'Mezcla de camarones, calamares, langostinos y mejillones en caldo cremoso con un toque sutil de ají. Un abrazo oceánico en cada cucharada.',
+      ingred:['Camarón','Calamar','Langostino','Mejillón'], peso:'800 g', cal:780, chef:'Caldo profundo', popular:true },
+
+    { id:9, nombre:'Empanadas Chocuanas', cat:'entrada', precio:4500, img:'empanadas-colombianas-imagen-destacada.jpg',
+      desc:'Crujientes empanadas rellenas de guiso de camarón con sazón del litoral. Perfectas como entrada o para compartir con una bebida fría.',
+      ingred:['Masa de Maíz','Camarón','Cebolla'], peso:'120 g (2 unidades)', cal:320, chef:'Fritas en aceite limpio', popular:false },
+
+    { id:10, nombre:'Arroz con Queso Costeño', cat:'sopa', precio:18000, img:'Arroz con queso.png',
+      desc:'Sopa espesa costeña con ñame, queso costeño fundente y suero; sabor auténtico que reconforta con cada cucharada.',
+      ingred:['Ñame','Queso Costeño','Achiote','Suero'], peso:'600 g', cal:520, chef:'Sabor costeño', popular:false },
+
+    { id:12, nombre:'Plátano Frito con Queso', cat:'postre', precio:9000, img:'Platano con queso.jpg',
+      desc:'Plátanos maduros horneados con panela y queso derretido. Final cálido y nostálgico que recuerda postres de la infancia.',
+      ingred:['Plátano Maduro','Panela','Queso'], peso:'180 g', cal:380, chef:'Receta familiar', popular:false },
+
+    { id:14, nombre:'Arroz con Longaniza', cat:'entrada', precio:8000, img:'Arroz con longaniza.jpg',
+      desc:'Arroz sazonado con trozos de longaniza y pimentón; aroma intenso y textura perfecta para acompañar los platos principales.',
+      ingred:['Arroz','Longaniza','Cebolla','Pimentón'], peso:'150 g', cal:300, chef:'Salteado crujiente', popular:false },
+
+    { id:16, nombre:'Encocado de Camarón', cat:'mar', precio:31000, img:'Encocao de camaron.png',
+      desc:'Camarones en salsa de coco, delicadamente especiados. Cremoso y equilibrado, ideal para quienes aman los sabores del litoral.',
+      ingred:['Camarón','Coco','Achiote','Cebolla'], peso:'700 g', cal:680, chef:'Cremoso y aromático', popular:true },
+
+    { id:17, nombre:'Pastel Chocoano', cat:'principal', precio:20000, img:'Pastel chocuano.png',
+      desc:'Pastel envuelto en hoja de plátano con maíz, carne y pollo — aroma húmedo y sabor tradicional. Preparación artesanal al vapor.',
+      ingred:['Maíz','Carne de cerdo/pollo','Pimentón'], peso:'500 g', cal:520, chef:'Cocción al vapor', popular:false }
+  ];
+
+  // ======= Global state =======
+  let cart = JSON.parse(localStorage.getItem('lp_cart') || '[]');
+  const menuGrid = document.getElementById('menuGrid');
+  const cartItemsEl = document.getElementById('cartItems');
+  const cartTotalEl = document.getElementById('cartTotal');
+  const cartCountDesktopEl = document.getElementById('cartCountDesktop');
+  const cartCountBubble = document.getElementById('cartCountBubble'); // Corrected
+  const cartCountMobileEl = document.getElementById('cartCountMobile');
+  const toast = document.getElementById('toast-notification');
+
+  // ======= Helpers =======
+  function safeText(t){ return String(t).replace(/[<>]/g,''); }
+  function showToast(msg, color){ toast.textContent = msg; toast.style.background = color || 'var(--leaf-2)'; toast.style.display='block'; setTimeout(()=> toast.style.display='none', 2600); }
+  function saveCart(){ localStorage.setItem('lp_cart', JSON.stringify(cart)); renderCart(); }
+
+  // ======= Cart functions =======
+  function openCart(){ document.getElementById('cartDrawer').classList.remove('translate-x-full'); document.getElementById('cartOverlay').classList.remove('hidden'); document.body.style.overflow='hidden'; }
+  function closeCart(){ document.getElementById('cartDrawer').classList.add('translate-x-full'); document.getElementById('cartOverlay').classList.add('hidden'); document.body.style.overflow='auto'; }
+
+ function addToCart(id, qty=1){
+    const p = platos.find(x=>x.id===id); if(!p) return;
+    const existing = cart.find(i=>i.id===id);
+    if(existing) existing.qty += qty;
+    else cart.push({ id:p.id, title:p.nombre, price:p.precio, qty: qty, img: p.img });
+    saveCart();
+    showToast(`${qty} x ${p.nombre} agregado`);
+  }
+  function quickAdd(id){ addToCart(id,1); }
+
+  function updateCartItemQty(id, delta){
+    const it = cart.find(i=>i.id===id); if(!it) return;
+    it.qty += delta;
+    if(it.qty <= 0) cart = cart.filter(i=>i.id!==id);
+    saveCart();
+  }
+
+ function openCart() {
+  document.getElementById('cartDrawer').classList.remove('translate-x-full');
+  document.getElementById('cartOverlay').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeCart() {
+  document.getElementById('cartDrawer').classList.add('translate-x-full');
+  document.getElementById('cartOverlay').classList.add('hidden');
+  document.body.style.overflow = 'auto';
+}
+
+function renderCart() {
+  const cartItemsEl = document.getElementById('cartItems');
+  let total = 0, count = 0;
+  cartItemsEl.innerHTML = '';
+
+  if (cart.length === 0) {
+    cartItemsEl.innerHTML = `<div class="text-center text-gray-400">Tu pedido está vacío 🍃</div>`;
+  } else {
+    cart.forEach(it => {
+      total += it.price * it.qty;
+      count += it.qty;
+      const item = document.createElement('div');
+      item.className = "flex gap-4 p-4 rounded-xl transition";
+      item.style.background = "rgba(255,255,255,0.04)";
+      item.innerHTML = `
+        <img src="${it.img}" alt="${it.title}" class="w-20 h-20 object-cover rounded-lg border border-[#74c476]/40">
+        <div class="flex-1">
+          <div class="font-bold text-lg">${it.title}</div>
+          <div class="text-[#74c476] font-bold">$${(it.price*it.qty).toLocaleString('es-CO')}</div>
+          <div class="text-xs text-gray-400">$${it.price.toLocaleString('es-CO')} c/u</div>
+        </div>
+        <div class="flex flex-col justify-center items-center gap-1">
+          <button onclick="updateCartItemQty(${it.id}, 1)" class="px-2 rounded-full bg-[#74c476]/30 hover:bg-[#74c476]/50 text-lg font-bold">+</button>
+          <span class="font-bold">${it.qty}</span>
+          <button onclick="updateCartItemQty(${it.id}, -1)" class="px-2 rounded-full bg-[#74c476]/30 hover:bg-[#74c476]/50 text-lg font-bold">−</button>
+        </div>
+      `;
+      cartItemsEl.appendChild(item);
+    });
+  }
+
+  document.getElementById('cartTotal').textContent = '$' + total.toLocaleString('es-CO');
+  document.getElementById('cartCountBubble').textContent = count;
+}
+
+function updateCartItemQty(id, delta) {
+  const it = cart.find(i => i.id === id);
+  if (!it) return;
+  it.qty += delta;
+  if (it.qty <= 0) cart = cart.filter(i => i.id !== id);
+  saveCart();
+}
+
+  
+  
+  function checkout(){
+    if(cart.length === 0){ showToast('Carrito vacío, añade algo primero.'); return; }
+    const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+    const items = cart.map(i=>`${i.qty} x ${i.title} ($${(i.price*i.qty).toLocaleString('es-CO')})`).join('%0A');
+    const msg = `¡Hola! Quiero hacer un pedido:%0A%0A${items}%0A%0ATotal: $${total.toLocaleString('es-CO')}`;
+    window.open('https://wa.me/573001234567?text='+encodeURIComponent(msg), '_blank');
+    closeCart();
+    showToast('Pedido enviado por WhatsApp. Gracias!');
+  }
+
+  // ======= Modal detail =======
+  const modalBack = document.getElementById('modalBack');
+  const modalDetailContent = document.getElementById('modalDetailContent');
+  const modalQty = document.getElementById('modalQty');
+  const modalAddBtn = document.getElementById('modalAddBtn');
+
+  function openModal(id){
+    const p = platos.find(x=>x.id===id); if(!p) return;
+    modalDetailContent.innerHTML = `
+      <div><img src="${p.img}" alt="${safeText(p.nombre)}" class="w-full h-auto rounded-lg object-cover" loading="lazy"></div>
+      <div>
+        <h3 class="font-playfair text-2xl font-bold">${safeText(p.nombre)}</h3>
+        <div style="color:var(--leaf-2); font-weight:800; font-size:20px; margin:8px 0">$${p.precio.toLocaleString('es-CO')}</div>
+        <p style="color:rgba(255,255,255,0.9); margin-bottom:8px">${safeText(p.desc)}</p>
+        <p style="font-size:13px; color:rgba(255,255,255,0.8)"><strong>Ingredientes:</strong> ${p.ingred.join(', ')}</p>
+        <p style="font-size:13px; color:rgba(255,255,255,0.8)"><strong>Peso aprox:</strong> ${p.peso}</p>
+        <p style="font-size:13px; color:rgba(255,255,255,0.8)"><strong>Del Chef:</strong> ${p.chef}</p>
+      </div>
+    `;
+    modalQty.value = 1;
+    modalBack.classList.remove('hidden'); modalBack.style.display = 'flex';
+    modalAddBtn.onclick = ()=>{ addToCart(id, Number(modalQty.value)); closeModal(); };
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(){ modalBack.classList.add('hidden'); modalBack.style.display = 'none'; document.body.style.overflow = 'auto'; }
+  function changeModalQty(delta){ modalQty.value = Math.max(1, Number(modalQty.value) + delta); }
+
+  // ======= Render menu (with 3D, reco badge and staggered reveal) =======
+  function renderMenu(list = platos){
+    menuGrid.innerHTML = '';
+    if(list.length === 0){
+      menuGrid.innerHTML = '<p class="text-gray-200">No encontramos platos con esos filtros.</p>';
+      return;
+    }
+    list.forEach((p, idx)=>{
+      const card = document.createElement('article');
+      card.className = 'card-tilt glass reveal';
+      card.style.borderRadius = '12px';
+      card.style.overflow = 'hidden';
+      card.innerHTML = `
+        <div class="card-inner" style="position:relative;">
+          ${p.popular ? `<div class="badge-reco">Más pedido</div>` : ''}
+          <img src="${p.img}" alt="${safeText(p.nombre)}" loading="lazy" decoding="async">
+          <div class="food-tooltip">${safeText(p.desc)} • Ingredientes: ${p.ingred.join(', ')}</div>
+        </div>
+        <div style="padding:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:start;">
+            <h4 style="font-weight:800; font-size:18px">${safeText(p.nombre)}</h4>
+            <div style="color:var(--leaf-2); font-weight:800">$${p.precio.toLocaleString('es-CO')}</div>
+          </div>
+       <div style="margin-top:12px; display:flex; gap:8px; flex-wrap: wrap;">
+  <button class="btn-leaf" onclick="event.stopPropagation(); quickAdd(${p.id})" style="padding:10px 12px; border-radius:10px; flex:1;">Añadir</button>
+  <button class="btn-outline" onclick="event.stopPropagation(); openModal(${p.id})" style="padding:10px 12px; border-radius:10px;">Detalle</button>
+  
+
+</div>
+
+        </div>
+      `;
+      card.addEventListener('click', ()=> openModal(p.id));
+      menuGrid.appendChild(card);
+    });
+    initReveal();
+  }
+
+  // ======= Filters (search, category, sort) =======
+  let debounceTimer = null;
+  function debouncedFilter(){ if(debounceTimer) clearTimeout(debounceTimer); debounceTimer = setTimeout(filterMenu, 160); }
+  function filterMenu(){
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const cat = document.getElementById('catSelect').value;
+    const sort = document.getElementById('sortSelect').value;
+    let res = platos.filter(p=>{
+      if(cat && p.cat !== cat) return false;
+      return p.nombre.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.ingred.join(' ').toLowerCase().includes(q);
+    });
+    if(sort === 'price-asc') res.sort((a,b)=>a.precio-b.precio);
+    else if(sort === 'price-desc') res.sort((a,b)=>b.precio-a.precio);
+    else if(sort === 'popular') res.sort((a,b)=> (b.popular?1:0) - (a.popular?1:0));
+    renderMenu(res);
+  }
+
+  // ======= Gallery (hover + touch double-tap) =======
+  const galleryGrid = document.getElementById('galleryGrid');
+  const galleryImgs = [
+    {src:'Encocao de camaron.png', title:'Encocado de Camarón'},
+    {src:'Sancocho de gallina.jpg', title:'Sancocho de Gallina'},
+    {src:'https://images.unsplash.com/photo-1525755662778-989d0524087e?auto=format&fit=crop&w=600&h=400', title:'Plato del día'},
+    {src:'Pastel chocuano.png', title:'Pastel Chocoano'},
+    {src:'https://images.unsplash.com/photo-1516685018646-549198525c1b?auto=format&fit=crop&w=600&h=400', title:'Cocina Artesanal'},
+    {src:'Arroz con longaniza.jpg', title:'Arroz con Longaniza'}
+  ];
+  galleryImgs.forEach(imgObj=>{
+    const wrapper = document.createElement('div');
+    const img = document.createElement('img');
+    img.src = imgObj.src; img.alt = imgObj.title; img.className = 'rounded-lg'; img.loading = 'lazy';
+    const overlay = document.createElement('div'); overlay.className = 'overlay'; overlay.textContent = imgObj.title;
+    wrapper.appendChild(img); wrapper.appendChild(overlay);
+    // touch support: single tap toggles overlay, double-tap opens lightbox
+    let lastTap = 0;
+    wrapper.addEventListener('touchstart', (ev)=>{
+      ev.stopPropagation();
+      const now = Date.now();
+      if(now - lastTap < 350){
+        openLightbox(imgObj.src);
+        lastTap = 0;
+        wrapper.classList.remove('touch-active');
+      } else {
+        wrapper.classList.add('touch-active');
+        setTimeout(()=> wrapper.classList.remove('touch-active'), 2200);
+        lastTap = now;
+      }
+    }, {passive:true});
+    wrapper.addEventListener('click', ()=> openLightbox(imgObj.src));
+    galleryGrid.appendChild(wrapper);
+  });
+
+  function openLightbox(src){
+    const lb = document.createElement('div');
+    lb.style.position='fixed'; lb.style.inset=0; lb.style.background='rgba(2,6,3,0.95)'; lb.style.display='flex'; lb.style.alignItems='center'; lb.style.justifyContent='center'; lb.style.zIndex=99999; lb.style.padding='20px';
+    const im = document.createElement('img'); im.src = src; im.style.maxWidth='94%'; im.style.maxHeight='94%'; im.style.borderRadius='12px';
+    const closeBtn = document.createElement('button'); closeBtn.textContent = '✕'; closeBtn.style.position='absolute'; closeBtn.style.top='20px'; closeBtn.style.right='20px'; closeBtn.style.padding='8px'; closeBtn.style.background='rgba(0,0,0,0.4)'; closeBtn.style.color='white';
+    closeBtn.onclick = (e)=> { e.stopPropagation(); document.body.removeChild(lb); };
+    lb.appendChild(im); lb.appendChild(closeBtn);
+    lb.onclick = ()=> { try { document.body.removeChild(lb); } catch(e){} };
+    document.body.appendChild(lb);
+  }
+
+  // ======= Reviews (localStorage) =======
+  const reviewsGrid = document.getElementById('reviewsGrid');
+  function loadReviews(){
+    const saved = JSON.parse(localStorage.getItem('lp_reviews') || '[]');
+    reviewsGrid.innerHTML = '';
+    saved.forEach(r=>{
+      const c = document.createElement('div'); c.className='glass p-4 rounded-lg';
+      c.innerHTML = `<strong>${safeText(r.name)}</strong><p style="color:rgba(255,255,255,0.9); margin-top:6px;">${safeText(r.text)}</p>`;
+      reviewsGrid.appendChild(c);
+    });
+    if(saved.length === 0){
+      // sample if none
+      const sample = [
+        {name:'María C.', text:'El encocado tiene alma. Volvimos con toda la familia.'},
+        {name:'Juan S.', text:'Sabor auténtico y servicio amable. Recomendado.'}
+      ];
+      sample.forEach(r=>{ const c = document.createElement('div'); c.className='glass p-4 rounded-lg'; c.innerHTML = `<strong>${safeText(r.name)}</strong><p style="color:rgba(255,255,255,0.9); margin-top:6px;">${safeText(r.text)}</p>`; reviewsGrid.appendChild(c); });
+    }
+  }
+  function submitReview(e){
+    e.preventDefault();
+    const name = document.getElementById('rv_name').value.trim();
+    const text = document.getElementById('rv_text').value.trim();
+    if(!name || !text) return;
+    const saved = JSON.parse(localStorage.getItem('lp_reviews') || '[]');
+    saved.unshift({name, text, date: new Date().toISOString()});
+    localStorage.setItem('lp_reviews', JSON.stringify(saved));
+    document.getElementById('reviewForm').reset();
+    loadReviews();
+    showToast('Gracias por tu reseña! (Demo)', 'var(--leaf-2)');
+  }
+  function clearReviews(){ localStorage.removeItem('lp_reviews'); loadReviews(); showToast('Reseñas borradas (demo)', '#e06'); }
+
+  // ======= Slider drag & autoplay (basic) =======
+  const sliderTrack = document.getElementById('sliderTrack');
+  const slides = Array.from(document.querySelectorAll('.slider-item'));
+  const indicators = Array.from(document.querySelectorAll('#sliderIndicators div'));
+  let currentSlide = 0, sliderTimer = null;
+  function setSlide(index){
+    currentSlide = (index + slides.length) % slides.length;
+    sliderTrack.style.transform = `translateX(${-currentSlide * 100}%)`;
+    indicators.forEach((d,i)=> d.style.background = i === currentSlide ? 'var(--leaf-2)' : 'rgba(255,255,255,0.4)');
+  }
+  setSlide(0);
+  document.getElementById('prevSlide').addEventListener('click', ()=> { setSlide(currentSlide - 1); startAutoplay(); });
+  document.getElementById('nextSlide').addEventListener('click', ()=> { setSlide(currentSlide + 1); startAutoplay(); });
+  indicators.forEach((dot,i)=> dot.addEventListener('click', ()=> { setSlide(i); startAutoplay(); }));
+
+  function startAutoplay(){
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if(sliderTimer) clearInterval(sliderTimer);
+    sliderTimer = setInterval(()=> setSlide(currentSlide + 1), 5000);
+  }
+  startAutoplay();
+
+  // ======= Reveal observer (AOS init + fallback) =======
+  document.addEventListener('DOMContentLoaded', ()=>{
+    if(window.AOS) AOS.init({ duration: 700, once: true, offset: 80 });
+    initReveal();
+    renderMenu();
+    renderCart();
+    loadReviews();
+    // hide preloader
+    const pre = document.getElementById('preloader'); if(pre) pre.style.display='none';
+  });
+
+  function initReveal(){
+    const obs = new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add('visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el=> obs.observe(el));
+  }
+
+  // ======= Back to top & scroll behavior =======
+  window.addEventListener('scroll', ()=>{
+    const btn = document.getElementById('backToTop');
+    if(window.scrollY > 300) btn.style.display='block'; else btn.style.display='none';
+  });
+  function scrollToTop(){ window.scrollTo({top:0, behavior:'smooth'}); }
+
+  // ======= Theme toggle (light/dark/pacific) =======
+  (function(){
+    const toggle = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('lp_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    toggle.addEventListener('click', ()=>{
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'light' ? 'dark' : cur === 'dark' ? 'pacific' : 'light';
+      if(next === 'pacific'){
+        // custom pacific palette
+        document.documentElement.style.setProperty('--leaf-2', '#2bb7c9'); // azul mar
+        document.documentElement.style.setProperty('--bark', '#caa472');
+      } else {
+        // reset to default palette (could expand)
+        document.documentElement.style.removeProperty('--leaf-2');
+        document.documentElement.style.removeProperty('--bark');
+      }
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('lp_theme', next);
+      toggle.setAttribute('aria-pressed', next === 'light');
+    });
+  })();
+
+  // ======= Reserva form (Whatsapp) =======
+  function submitReserva(e){
+    e.preventDefault();
+    const name = document.getElementById('r_name').value || 'Sin nombre';
+    const tel = document.getElementById('r_tel').value || 'Sin teléfono';
+    const date = document.getElementById('r_date').value || '';
+    const time = document.getElementById('r_time').value || '';
+    const people = document.getElementById('r_people').value || '1';
+    const notes = document.getElementById('r_notes').value || 'Ninguna';
+    const text = `Hola! Deseo reservar:%0ANombre: ${name}%0ATeléfono: ${tel}%0AFecha: ${date}%0AHora: ${time}%0APersonas: ${people}%0ANotas: ${notes}`;
+    window.open('https://api.whatsapp.com/send?phone=573106684360='+encodeURIComponent(text), '_blank');
+    document.getElementById('reservaForm').reset();
+    showToast('Reserva enviada por WhatsApp.');
+  }
+
+  // ======= Newsletter subscribe (simulado) =======
+  function subscribeNews(e){
+    e.preventDefault();
+    const mail = document.getElementById('news_email').value.trim();
+    if(!mail) return;
+    const list = JSON.parse(localStorage.getItem('lp_news')||'[]');
+    list.push({email: mail, date: new Date().toISOString()});
+    localStorage.setItem('lp_news', JSON.stringify(list));
+    document.getElementById('newsletterForm').reset();
+    showToast('¡Gracias! Te hemos suscrito (demo).');
+  }
+
+  // ======= Reviews & other utilities already defined =======
+
+  // Expose some debug hooks
+  window.__lp = { platos, addToCart, renderMenu, saveCart };
+
+  // Accessibility: close overlays on ESC
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ closeModal(); closeCart(); const lb = document.querySelector('[role="dialog"]'); } });
+
+  </script>
+
+  <!-- Initialize AOS after load -->
+  <script>
+    window.addEventListener('load', ()=> {
+      if(window.AOS) AOS.refresh();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distribución por Categoría | La Paila de Mi Abuela</title>
+
+<!-- Fuente -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* 🌿 Fondo gourmet verde oscuro */
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #020f08 0%, #0a2413 50%, #03150c 100%);
+    color: #e6ffe8;
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    overflow-x: hidden;
+  }
+
+  /* 🌟 Título con brillo suave */
+  h1 {
+    color: #5af78e;
+    font-size: 2.8rem;
+    margin-top: 60px;
+    text-shadow: 0 0 20px rgba(90,247,142,0.6), 0 0 40px rgba(80,255,160,0.3);
+    letter-spacing: 1px;
+    animation: glow 5s ease-in-out infinite alternate;
+  }
+
+  @keyframes glow {
+    from { text-shadow: 0 0 10px rgba(90,247,142,0.3); }
+    to { text-shadow: 0 0 35px rgba(90,255,160,0.8); }
+  }
+
+  /* 📊 Imagen con animación */
+  img {
+    width: 70%;
+    max-width: 850px;
+    margin-top: 40px;
+    border-radius: 18px;
+    box-shadow: 0 0 45px rgba(80,255,160,0.25);
+    opacity: 0;
+    transform: translateY(50px);
+    transition: all 1.2s ease;
+  }
+
+  .visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* 🧾 Descripción */
+  p {
+    width: 80%;
+    max-width: 850px;
+    margin: 35px auto;
+    font-size: 1.1em;
+    line-height: 1.8;
+    color: #d3fddc;
+  }
+
+  b {
+    color: #6fff99;
+  }
+
+  /* 🌿 Footer */
+  footer {
+    margin-top: 60px;
+    padding: 25px;
+    font-size: 0.9rem;
+    color: #92fcb4;
+    opacity: 0.8;
+  }
+
+  /* ✨ Logo superior */
+  .logo {
+    width: 70px;
+    height: 60px;
+    margin-top: 30px;
+    filter: brightness(0.9) drop-shadow(0 0 12px rgba(90,255,150,0.3));
+    transition: all 0.4s ease;
+  }
+
+  .logo:hover {
+    filter: brightness(1.1) drop-shadow(0 0 20px rgba(90,255,150,0.5));
+    transform: scale(1.05);
+  }
+</style>
+</head>
+
+<body>
+  <!-- LOGO -->
+  <img src="LOGO PAILA.png" alt="Logo La Paila" class="logo">
+
+  <!-- TÍTULO -->
+  <h1>Distribución por Categoría 🌿</h1>
+
+  <!-- IMAGEN -->
+  <img src="V3.png" id="grafico" alt="Distribución por Categoría">
+
+  <!-- DESCRIPCIÓN -->
+  <p>
+    Esta visualización muestra la cantidad de platos disponibles en cada categoría del restaurante
+    <b>La Paila de Mi Abuela</b>. Las categorías <b>“Principal”</b> y <b>“Mariscos”</b> concentran la mayor cantidad de platos, 
+    evidenciando el enfoque del restaurante en ofrecer experiencias completas y sabores auténticos del Pacífico colombiano.
+  </p>
+
+    <a href="index.html" class="btn">⬅ Volver</a>
+  <!-- FOOTER -->
+  <footer>
+    © 2025 La Paila de Mi Abuela — Sabor del Pacífico 🌊
+  </footer>
+
+  <script>
+    window.addEventListener("load",()=>{
+      document.getElementById("grafico").classList.add("visible");
+    });
+  </script>
+</body>
+</html>
